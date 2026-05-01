@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bsy522.animalfarm",
+      "sha256_cert_fingerprints": [
+        "REPLACE_WITH_YOUR_KEYSTORE_SHA256_FINGERPRINT_AFTER_RUNNING__keytool_-list_-v_-keystore_android.keystore_-alias_android__SEE_twa_BUILD_TWA.md_STEP_4"
+      ]
+    }
+  }
+]

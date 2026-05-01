@@ -1,0 +1,51 @@
+# ============================================================
+# 동물농장 — 빌드 산출물 / 임시 / 백업 제외
+# ============================================================
+
+# ── 자산 빌드 산출물 ──────────────────────────────────────────
+_assets/sprites/*.png
+_assets/sprites/**/*.png
+_assets/blender_sprites/
+_assets/videos/
+_assets/blender_render.log
+
+# 입력 자산은 추적해도 무방하나 큰 BGM/PNG는 제외
+_assets/intro_bgm.mp3
+_assets/intro_bgm.wav
+_assets/seasons/*.png
+_assets/seasons/*.jpg
+
+# ── 백업 / 임시 ────────────────────────────────────────────────
+*.backup
+*.bak
+*.orig
+*.tmp
+*.log
+*~
+
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── 에디터 / OS ───────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── 세션 / 비밀 ───────────────────────────────────────────────
+.claude_session.json
+.env
+.env.local
+*.secret
