@@ -62,6 +62,10 @@ jobs:
             --exclude='*.backup*' \
             --exclude='*.bat' \
             --exclude='_deleted_files' \
+            --exclude='_assets/blender_sprites' \
+            --exclude='_assets/videos' \
+            --exclude='_assets/sprites/_placeholder' \
+            --exclude='_assets/sprites/_temp' \
             ./ _site/
 
       - name: Deploy to GitHub Pages

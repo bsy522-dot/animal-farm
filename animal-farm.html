@@ -141,9 +141,9 @@ canvas{display:block;margin:0 auto}
 <canvas id="c"></canvas>
 <div id="ui">
 <div id="topbar">
-<div><span id="season">봄</span> <span id="day">1일차</span> <span id="weather">☀️</span></div>
-<div><span id="money">💰 1000</span></div>
-<div><span id="time">06:00</span> <button class="tb" onclick="G.toggleSpeed()">⏩</button></div>
+<div><span id="season">봄</span> <span id="day">1일차</span> <span id="seasonProg" style="font-size:10px;opacity:.7">1/7</span> <span id="weather">☀️</span></div>
+<div><span id="money">💰 1000</span> <span id="feedBar" style="font-size:11px;cursor:pointer">🌾 100/200</span> <span id="roleStatus" style="font-size:11px;opacity:.85"></span></div>
+<div><span id="time">06:00</span> <button class="tb" onclick="G.toggleSpeed()">⏩ <span id="speedLabel">1배</span></button></div>
 </div>
 <div id="bottombar">
 <button class="bb sel" data-tool="select" onclick="G.setTool('select')">👆선택</button>
@@ -152,6 +152,7 @@ canvas{display:block;margin:0 auto}
 <button class="bb" data-tool="build" onclick="G.openShop('build')">🏠건물</button>
 <button class="bb" data-tool="market" onclick="G.openMarket()">🏪시장</button>
 <button class="bb" data-tool="learn" onclick="G.openLearn()">📚학습</button>
+<button class="bb" data-tool="golden" onclick="G.openGoldenFarm()">✨황금</button>
 <button class="bb" data-tool="friend" onclick="MP.openPanel()">👥친구</button>
 <button class="bb" data-tool="save" onclick="G.saveGame();showToast('저장 완료!');AU.saveSfx()">💾저장</button>
 <button class="bb" data-tool="audio" onclick="G.openAudio()" id="audioBtn">🔊</button>
@@ -189,40 +190,40 @@ resize();addEventListener('resize',resize);
 
 // Data
 const ANIMALS={
-chicken:{name:'닭',icon:'🐔',sprite:'_assets/sprites/animals/chicken.png',cost:80,feed:'곡물',product:'달걀',prodTime:4,prodVal:15,lifespan:180,fact:'닭은 하루에 1개의 달걀을 낳아요. 세계에서 가장 많은 가축이에요!',feedCost:5},
-cow:{name:'소',icon:'🐄',sprite:'_assets/sprites/animals/cow.png',cost:500,feed:'건초',product:'우유',prodTime:6,prodVal:40,lifespan:360,fact:'소는 하루에 약 30리터의 우유를 생산해요. 4개의 위장이 있어요!',feedCost:15},
-pig:{name:'돼지',icon:'🐷',sprite:'_assets/sprites/animals/pig.png',cost:300,feed:'잡식',product:'고기',prodTime:30,prodVal:200,lifespan:120,fact:'돼지는 매우 똑똑해서 거울 속 자신을 인식할 수 있어요!',feedCost:10},
-sheep:{name:'양',icon:'🐑',sprite:'_assets/sprites/animals/sheep.png',cost:250,feed:'풀',product:'양모',prodTime:10,prodVal:50,lifespan:240,fact:'양의 양모는 매년 자라요. 한 마리에서 약 4.5kg의 양모를 얻어요!',feedCost:8},
-duck:{name:'오리',icon:'🦆',sprite:'_assets/sprites/animals/duck.png',cost:100,feed:'곡물',product:'오리알',prodTime:5,prodVal:20,lifespan:150,fact:'오리 깃털은 방수예요! 기름샘에서 나온 기름을 깃털에 발라요.',feedCost:6},
-goat:{name:'염소',icon:'🐐',sprite:'_assets/sprites/animals/goat.png',cost:350,feed:'풀',product:'치즈',prodTime:8,prodVal:55,lifespan:300,fact:'염소 우유로 만든 치즈는 소화가 잘 돼요. 염소는 산도 잘 올라가요!',feedCost:9},
-dog:{name:'강아지',icon:'🐕',sprite:'_assets/sprites/animals/dog.png',cost:200,feed:'사료',product:'행복',prodTime:0,prodVal:0,lifespan:500,fact:'강아지는 농장 동물들을 지켜줘요. 양치기 개로 유명해요!',feedCost:8,guard:true},
-cat:{name:'고양이',icon:'🐱',sprite:'_assets/sprites/animals/cat.png',cost:150,feed:'사료',product:'쥐잡기',prodTime:0,prodVal:0,lifespan:500,fact:'고양이는 농장의 쥐를 잡아줘요. 곡물 창고를 지켜요!',feedCost:5,pest:true},
-bee:{name:'꿀벌',icon:'🐝',sprite:'_assets/sprites/animals/bee.png',cost:400,feed:'꽃',product:'꿀',prodTime:12,prodVal:70,lifespan:90,fact:'꿀벌 한 마리가 평생 만드는 꿀은 티스푼 1/12이에요! 꽃가루 수정도 도와요.',feedCost:3},
-rabbit:{name:'토끼',icon:'🐰',sprite:'_assets/sprites/animals/rabbit.png',cost:120,feed:'당근',product:'토끼털',prodTime:8,prodVal:25,lifespan:200,fact:'토끼 이빨은 평생 자라요. 앙고라 토끼는 부드러운 털을 만들어줘요!',feedCost:4},
-horse:{name:'말',icon:'🐴',sprite:'_assets/sprites/animals/horse.png',cost:800,feed:'건초',product:'일손',prodTime:0,prodVal:0,lifespan:400,fact:'말은 서서 잠을 잘 수 있어요! 농장에서 짐을 나르는 데 도움을 줘요.',feedCost:20,speed:true},
-fish:{name:'물고기',icon:'🐟',sprite:'_assets/sprites/animals/fish.png',cost:60,feed:'먹이',product:'생선',prodTime:7,prodVal:30,lifespan:120,fact:'양어장에서 키우는 틸라피아는 4개월이면 수확할 수 있어요!',feedCost:3}
+chicken:{name:'닭',icon:'🐔',sprite:'_assets/sprites/animals/chicken.png',cost:60,feed:'곡물',product:'달걀',prodTime:3,prodVal:12,lifespan:180,fact:'닭은 하루에 1개의 달걀을 낳아요. 세계에서 가장 많은 가축이에요!',feedCost:2},
+cow:{name:'소',icon:'🐄',sprite:'_assets/sprites/animals/cow.png',cost:450,feed:'건초',product:'우유',prodTime:8,prodVal:60,lifespan:360,fact:'소는 하루에 약 30리터의 우유를 생산해요. 4개의 위장이 있어요!',feedCost:12},
+pig:{name:'돼지',icon:'🐷',sprite:'_assets/sprites/animals/pig.png',cost:280,feed:'잡식',product:'고기',prodTime:25,prodVal:180,lifespan:120,fact:'돼지는 매우 똑똑해서 거울 속 자신을 인식할 수 있어요!',feedCost:8},
+sheep:{name:'양',icon:'🐑',sprite:'_assets/sprites/animals/sheep.png',cost:220,feed:'풀',product:'양모',prodTime:9,prodVal:48,lifespan:240,fact:'양의 양모는 매년 자라요. 한 마리에서 약 4.5kg의 양모를 얻어요!',feedCost:6},
+duck:{name:'오리',icon:'🦆',sprite:'_assets/sprites/animals/duck.png',cost:80,feed:'곡물',product:'오리알',prodTime:4,prodVal:16,lifespan:150,fact:'오리 깃털은 방수예요! 기름샘에서 나온 기름을 깃털에 발라요.',feedCost:3},
+goat:{name:'염소',icon:'🐐',sprite:'_assets/sprites/animals/goat.png',cost:320,feed:'풀',product:'치즈',prodTime:7,prodVal:52,lifespan:300,fact:'염소 우유로 만든 치즈는 소화가 잘 돼요. 염소는 산도 잘 올라가요!',feedCost:7},
+dog:{name:'강아지',icon:'🐕',sprite:'_assets/sprites/animals/dog.png',cost:180,feed:'사료',product:'행복',prodTime:0,prodVal:0,lifespan:500,fact:'강아지는 농장 동물들을 지켜줘요. 양치기 개로 유명해요!',feedCost:6,guard:true},
+cat:{name:'고양이',icon:'🐱',sprite:'_assets/sprites/animals/cat.png',cost:130,feed:'사료',product:'쥐잡기',prodTime:0,prodVal:0,lifespan:500,fact:'고양이는 농장의 쥐를 잡아줘요. 곡물 창고를 지켜요!',feedCost:3,pest:true},
+bee:{name:'꿀벌',icon:'🐝',sprite:'_assets/sprites/animals/bee.png',cost:380,feed:'꽃',product:'꿀',prodTime:11,prodVal:66,lifespan:90,fact:'꿀벌 한 마리가 평생 만드는 꿀은 티스푼 1/12이에요! 꽃가루 수정도 도와요.',feedCost:2},
+rabbit:{name:'토끼',icon:'🐰',sprite:'_assets/sprites/animals/rabbit.png',cost:100,feed:'당근',product:'토끼털',prodTime:7,prodVal:22,lifespan:200,fact:'토끼 이빨은 평생 자라요. 앙고라 토끼는 부드러운 털을 만들어줘요!',feedCost:2},
+horse:{name:'말',icon:'🐴',sprite:'_assets/sprites/animals/horse.png',cost:750,feed:'건초',product:'일손',prodTime:0,prodVal:0,lifespan:400,fact:'말은 서서 잠을 잘 수 있어요! 농장에서 짐을 나르는 데 도움을 줘요.',feedCost:16,speed:true},
+fish:{name:'물고기',icon:'🐟',sprite:'_assets/sprites/animals/fish.png',cost:50,feed:'먹이',product:'생선',prodTime:6,prodVal:28,lifespan:120,fact:'양어장에서 키우는 틸라피아는 4개월이면 수확할 수 있어요!',feedCost:2}
 };
 
 const CROPS={
-potato:{name:'감자',icon:'🥔',sprite:'_assets/sprites/crops/potato.png',cost:20,season:'spring',growTime:12,sellPrice:35,fact:'감자는 땅속에서 자라요. 비타민C가 풍부해요!'},
-strawberry:{name:'딸기',icon:'🍓',sprite:'_assets/sprites/crops/strawberry.png',cost:30,season:'spring',growTime:8,sellPrice:45,fact:'딸기는 씨가 겉에 있는 유일한 과일이에요! 약 200개나 돼요.'},
-lettuce:{name:'상추',icon:'🥬',sprite:'_assets/sprites/crops/lettuce.png',cost:15,season:'spring',growTime:6,sellPrice:25,fact:'상추는 빨리 자라요. 로마 시대부터 먹었대요!'},
-watermelon:{name:'수박',icon:'🍉',sprite:'_assets/sprites/crops/watermelon.png',cost:40,season:'summer',growTime:16,sellPrice:80,fact:'수박의 92%는 물이에요! 더운 여름에 딱이죠.'},
-corn:{name:'옥수수',icon:'🌽',sprite:'_assets/sprites/crops/corn.png',cost:25,season:'summer',growTime:14,sellPrice:50,fact:'옥수수 하나에 약 800개의 알갱이가 있어요!'},
-tomato:{name:'토마토',icon:'🍅',sprite:'_assets/sprites/crops/tomato.png',cost:22,season:'summer',growTime:10,sellPrice:40,fact:'토마토는 원래 관상용이었어요. 과일일까 채소일까? 둘 다에요!'},
-apple:{name:'사과',icon:'🍎',sprite:'_assets/sprites/crops/apple.png',cost:50,season:'fall',growTime:20,sellPrice:65,fact:'세계에 7,500종이 넘는 사과가 있어요! 하루 한 개면 건강해요.'},
-pear:{name:'배',icon:'🍐',sprite:'_assets/sprites/crops/pear.png',cost:45,season:'fall',growTime:18,sellPrice:60,fact:'배는 수분이 많고 식이섬유가 풍부해요. 한국 배는 세계적이에요!'},
-sweetpotato:{name:'고구마',icon:'🍠',sprite:'_assets/sprites/crops/sweetpotato.png',cost:20,season:'fall',growTime:15,sellPrice:45,fact:'고구마는 뿌리를 먹는 거예요. 비타민A가 풍부해요!'},
-spinach:{name:'시금치',icon:'🥬',sprite:'_assets/sprites/crops/spinach.png',cost:18,season:'winter',growTime:8,sellPrice:30,fact:'시금치는 추위에 강해요! 철분이 풍부해서 뽀빠이가 좋아해요.'}
+potato:{name:'감자',icon:'🥔',sprite:'_assets/sprites/crops/potato.png',cost:18,season:'spring',growTime:10,sellPrice:32,fact:'감자는 땅속에서 자라요. 비타민C가 풍부해요!'},
+strawberry:{name:'딸기',icon:'🍓',sprite:'_assets/sprites/crops/strawberry.png',cost:28,season:'spring',growTime:9,sellPrice:44,fact:'딸기는 씨가 겉에 있는 유일한 과일이에요! 약 200개나 돼요.'},
+lettuce:{name:'상추',icon:'🥬',sprite:'_assets/sprites/crops/lettuce.png',cost:16,season:'spring',growTime:8,sellPrice:28,fact:'상추는 빨리 자라요. 로마 시대부터 먹었대요!'},
+watermelon:{name:'수박',icon:'🍉',sprite:'_assets/sprites/crops/watermelon.png',cost:45,season:'summer',growTime:18,sellPrice:75,fact:'수박의 92%는 물이에요! 더운 여름에 딱이죠.'},
+corn:{name:'옥수수',icon:'🌽',sprite:'_assets/sprites/crops/corn.png',cost:24,season:'summer',growTime:13,sellPrice:48,fact:'옥수수 하나에 약 800개의 알갱이가 있어요!'},
+tomato:{name:'토마토',icon:'🍅',sprite:'_assets/sprites/crops/tomato.png',cost:20,season:'summer',growTime:11,sellPrice:38,fact:'토마토는 원래 관상용이었어요. 과일일까 채소일까? 둘 다에요!'},
+apple:{name:'사과',icon:'🍎',sprite:'_assets/sprites/crops/apple.png',cost:52,season:'fall',growTime:19,sellPrice:68,fact:'세계에 7,500종이 넘는 사과가 있어요! 하루 한 개면 건강해요.'},
+pear:{name:'배',icon:'🍐',sprite:'_assets/sprites/crops/pear.png',cost:48,season:'fall',growTime:17,sellPrice:62,fact:'배는 수분이 많고 식이섬유가 풍부해요. 한국 배는 세계적이에요!'},
+sweetpotato:{name:'고구마',icon:'🍠',sprite:'_assets/sprites/crops/sweetpotato.png',cost:19,season:'fall',growTime:14,sellPrice:43,fact:'고구마는 뿌리를 먹는 거예요. 비타민A가 풍부해요!'},
+spinach:{name:'시금치',icon:'🥬',sprite:'_assets/sprites/crops/spinach.png',cost:17,season:'winter',growTime:9,sellPrice:31,fact:'시금치는 추위에 강해요! 철분이 풍부해서 뽀빠이가 좋아해요!'}
 };
 
 const BUILDINGS={
-barn:{name:'헛간',icon:'🏚️',sprite:'_assets/sprites/buildings/barn.png',cost:300,size:2,desc:'동물 4마리 수용'},
-silo:{name:'사일로',icon:'🏗️',sprite:'_assets/sprites/buildings/silo.png',cost:400,size:1,desc:'사료 저장량 +50'},
-greenhouse:{name:'온실',icon:'🏡',sprite:'_assets/sprites/buildings/greenhouse.png',cost:600,size:2,desc:'겨울에도 작물 재배'},
-pond:{name:'연못',icon:'💧',sprite:'_assets/sprites/buildings/pond.png',cost:250,size:2,desc:'물고기 양어장'},
-market_b:{name:'직판장',icon:'🏪',sprite:'_assets/sprites/buildings/market_b.png',cost:500,size:2,desc:'판매가격 +20%'},
-windmill:{name:'풍차',icon:'🌀',sprite:'_assets/sprites/buildings/windmill.png',cost:350,size:1,desc:'곡물 가공'}
+barn:{name:'헛간',icon:'🏚️',sprite:'_assets/sprites/buildings/barn.png',cost:280,size:2,desc:'동물 4마리 수용'},
+silo:{name:'사일로',icon:'🏗️',sprite:'_assets/sprites/buildings/silo.png',cost:320,size:1,desc:'사료 저장량 +50'},
+greenhouse:{name:'온실',icon:'🏡',sprite:'_assets/sprites/buildings/greenhouse.png',cost:550,size:2,desc:'겨울에도 작물 재배'},
+pond:{name:'연못',icon:'💧',sprite:'_assets/sprites/buildings/pond.png',cost:220,size:2,desc:'물고기 양어장'},
+market_b:{name:'직판장',icon:'🏪',sprite:'_assets/sprites/buildings/market_b.png',cost:450,size:2,desc:'판매가격 +20%'},
+windmill:{name:'풍차',icon:'🌀',sprite:'_assets/sprites/buildings/windmill.png',cost:300,size:1,desc:'곡물 가공'}
 };
 
 // Sprite cache + preloader (graceful fallback if PNG missing)
@@ -265,6 +266,36 @@ const ACHIEVEMENTS=[
 {id:'eco_learner',name:'생태계 박사',desc:'학습 5개를 읽었어요',icon:'🎓',check:s=>s.learnCount>=5}
 ];
 
+// ── 진행 시스템 데이터: 레벨/명성 해금, 일일미션, 구제이벤트, 엔드게임 ──
+// 레벨별 해금(누적). 12종 동물·10종 작물·6종 건물 모두 커버.
+const LEVEL_THRESHOLDS=[
+  {level:1,fameReq:0,unlockedItems:{animals:['chicken','duck','rabbit','fish'],crops:['potato','strawberry','lettuce'],buildings:[]}},
+  {level:2,fameReq:50,unlockedItems:{animals:['cow','sheep'],crops:['watermelon','corn','tomato'],buildings:['barn','silo']}},
+  {level:3,fameReq:150,unlockedItems:{animals:['pig','goat','bee'],crops:['apple','pear','sweetpotato'],buildings:['greenhouse','pond']}},
+  {level:4,fameReq:300,unlockedItems:{animals:['dog','cat','horse'],crops:['spinach'],buildings:['market_b','windmill']}},
+  {level:5,fameReq:500,unlockedItems:{animals:[],crops:[],buildings:[]}}
+];
+// 일일 미션(매일 3개 무작위). 모두 하루/상태로 달성 가능. missionProgress는 매일 리셋되는 일일 카운터.
+const MISSION_TEMPLATES=[
+  {id:'harvest_types_3',title:'여러 작물 수확하기',desc:'오늘 서로 다른 작물 3종을 수확하세요',reward:50,check:()=>Object.keys(G.missionProgress.harvest_types||{}).length>=3},
+  {id:'sell_products_5',title:'생산물 5개 거두기',desc:'오늘 달걀·우유·작물을 합쳐 5개 거두세요',reward:40,check:()=>(G.missionProgress.sold_count||0)>=5},
+  {id:'animals_total_8',title:'동물 8마리 키우기',desc:'농장의 동물을 8마리 이상으로 늘리세요',reward:60,check:()=>G.animals.length>=8},
+  {id:'money_3k',title:'3000원 모으기',desc:'농장 자금을 3000원 이상 모으세요',reward:50,check:()=>G.money>=3000},
+  {id:'harvest_10',title:'부지런한 농부',desc:'오늘 작물·생산물을 합쳐 10번 거두세요',reward:55,check:()=>(G.missionProgress.harvest_count||0)>=10},
+  {id:'buildings_2',title:'건물 2종 짓기',desc:'서로 다른 건물을 2종 이상 지으세요',reward:45,check:()=>new Set(G.buildings.map(b=>b.key)).size>=2},
+  {id:'crops_plant_4',title:'밭 가꾸기',desc:'밭에 작물 4개 이상을 심어 키우세요',reward:40,check:()=>G.crops.length>=4},
+  {id:'learn_2',title:'생태 박사',desc:'📚 학습에서 생태 지식 2개를 읽으세요',reward:35,check:()=>G.learnCount>=2}
+];
+const SOFT_FAILURE_EVENTS=[
+  {trigger:'bankruptcy_money',desc:'💰 파산 위기! 긴급 정부 보조금 +500원을 지급했어요.',amount:500},
+  {trigger:'starvation_warning',desc:'😢 동물들이 굶고 있어요. 긴급 사료 지원! 사료 +100.',feedAmount:100}
+];
+const GOLDEN_FARM_TARGETS=[
+  {name:'🏆 명예로운 농장주',progress:40,desc:'명성 400 이상',met:()=>G.fame>=400},
+  {name:'💰 자수성가 농부',progress:40,desc:'누적 판매 500회 이상',met:()=>G.totalSales>=500},
+  {name:'🌱 다품종 전문가',progress:20,desc:'작물 8종 이상 심기',met:()=>(G.cropTypesPlanted?G.cropTypesPlanted.size:0)>=8}
+];
+
 const ECO_LESSONS=[
 {title:'우유는 어디서 올까?',content:'풀 🌿 → 소가 먹어요 🐄 → 우유를 짜요 🥛 → 살균해요 🔥 → 포장해요 📦 → 마트에서 팔아요 🏪',icon:'🥛'},
 {title:'달걀의 여행',content:'닭이 모이를 먹어요 🌾 → 달걀을 낳아요 🥚 → 세척해요 💧 → 등급을 나눠요 ⭐ → 포장 📦 → 식탁으로! 🍳',icon:'🥚'},
@@ -292,7 +323,14 @@ marketBonus:1,
 storageBonus:0,
 hasGreenhouse:false,
 tick:0,
-miniActive:false
+miniActive:false,
+// ── 방치형/역할/수명/사료/진행/시간 신규 상태 ──
+lastSaveTime:0,offlineEarnings:{},
+guardCount:0,pestCount:0,speedCount:0,
+feedCapacity:200,animalStressed:false,
+level:1,fame:0,dailyMissions:[],missionProgress:{},missionLastRefresh:0,
+bankruptcyCount:0,lastBankruptcyDay:0,goldenFarmProgress:0,
+speedLevels:[0.5,1,2,4],speedIndex:1
 };
 
 // Audio - Procedural BGM + SFX system (no external files)
@@ -655,12 +693,28 @@ const cell=G.grid[gy]?.[gx];
 if(!cell)continue;
 const x=isoX(gx,gy),y=isoY(gx,gy);
 if(cell.type==='animal'){
-const bounce=Math.sin(G.tick*.05+gx*3+gy*2)*2;
+const anim=G.animals.find(a=>a.gx===gx&&a.gy===gy);
+const ageRatio=anim?(anim.age/(ANIMALS[cell.key].lifespan||100)):0;
+const bounce=Math.sin(G.tick*.05+gx*3+gy*2)*(ageRatio>=0.66?1:2);// 노령은 천천히
 drawPixelAnimal(x,y,cell.key,bounce);
-if(cell.hasProduct){
-  X.fillStyle='#FFD700';X.font='bold 12px sans-serif';X.textAlign='center';
-  X.fillText('!',x+12,y-2+Math.sin(G.tick*0.1)*2);
-  X.fillStyle='rgba(255,215,0,0.2)';X.beginPath();X.arc(x,y+HALFTILE/2,14,0,Math.PI*2);X.fill();
+const count=cell.productCount||0;
+if(anim&&anim.retired){
+  X.fillStyle='rgba(120,120,120,0.4)';X.beginPath();X.arc(x,y+HALFTILE/2,16,0,Math.PI*2);X.fill();
+  X.fillStyle='#bbb';X.font='bold 10px sans-serif';X.textAlign='center';
+  X.fillText('휴식',x,y+HALFTILE/2-2);
+}else{
+  if(ageRatio>=0.66){X.fillStyle='rgba(150,100,50,0.15)';X.beginPath();X.arc(x,y+HALFTILE/2,16,0,Math.PI*2);X.fill();}
+  if(cell.hasProduct||count>0){
+    X.fillStyle='rgba(255,215,0,0.2)';X.beginPath();X.arc(x,y+HALFTILE/2,14,0,Math.PI*2);X.fill();
+    if(count>0){
+      X.fillStyle='#FFD700';X.font='bold 11px sans-serif';X.textAlign='center';X.textBaseline='middle';
+      X.fillText(count>99?'99+':('×'+count),x+11,y-4+Math.sin(G.tick*0.1)*2);
+      X.textBaseline='alphabetic';
+    }else{
+      X.fillStyle='#FFD700';X.font='bold 12px sans-serif';X.textAlign='center';
+      X.fillText('!',x+12,y-2+Math.sin(G.tick*0.1)*2);
+    }
+  }
 }
 }else if(cell.type==='crop'){
 drawCropVisual(x,y,cell.key,Math.min(cell.stage,3));
@@ -765,12 +819,80 @@ document.getElementById('day').textContent=G.day+'일차';
 document.getElementById('weather').textContent=WEATHER_ICONS[G.weather];
 document.getElementById('money').textContent='💰 '+G.money.toLocaleString();
 document.getElementById('time').textContent=String(G.hour).padStart(2,'0')+':00';
+const sp=document.getElementById('seasonProg');
+if(sp)sp.textContent=(((G.day-1)%7)+1)+'/7';
+const feedBar=document.getElementById('feedBar');
+if(feedBar){
+feedBar.textContent='🌾 '+G.feedStock+'/'+G.feedCapacity;
+feedBar.style.color=G.feedStock<G.feedCapacity*0.25?'#ff8a80':(G.feedStock<G.feedCapacity*0.5?'#ffd54f':'#a5d6a7');
+feedBar.onclick=()=>G.openShop('feed');
+}
+const rs=document.getElementById('roleStatus');
+if(rs){
+let t='';
+if(G.guardCount>0)t+='🐕'+G.guardCount+' ';
+if(G.pestCount>0)t+='🐱'+G.pestCount+' ';
+if(G.speedCount>0)t+='🐴'+G.speedCount;
+rs.textContent=t;
+}
+const sl=document.getElementById('speedLabel');
+if(sl)sl.textContent=(G.speed===0.5?'0.5':G.speed)+'배';
+}
+
+// 동물 1마리가 모아둘 수 있는 생산물 최대 개수 (방치형 보관 한도)
+const STACK_MAX=24;
+
+// ── 공유 가격 모델 (day 기반 결정적 변동시세) ──
+// 같은 게임일에는 수확/수집/시장 단가가 모두 동일, 매일 0.8~1.2배로 변동.
+function getPriceMult(day){
+  let seed=((day||0)*9301+49297)%233280;
+  if(seed<0)seed+=233280;
+  return 0.8+(seed/233280)*0.4;
+}
+function getPriceForProduct(baseVal,day){
+  return Math.round(baseVal*getPriceMult(day)*G.marketBonus);
+}
+
+// ── 시간 표시 헬퍼 (게임시간[시간] → 사람이 읽는 한국어) ──
+function formatTimeRemaining(gameHours){
+  if(gameHours<=0)return '곧';
+  if(gameHours<24)return '약 '+Math.ceil(gameHours)+'시간 후';
+  const days=Math.floor(gameHours/24);
+  const hrs=Math.ceil(gameHours%24);
+  if(hrs===0)return '약 '+days+'일 후';
+  return '약 '+days+'일 '+hrs+'시간 후';
+}
+function getEstimatedCropTime(cr){
+  const cd=CROPS[cr.key];
+  if(!cd)return 0;
+  const stagesLeft=Math.max(0,3-cr.stage);
+  if(stagesLeft<=0)return 0;
+  const rainBonus=G.weather===1?1.5:1;
+  const snowPenalty=G.weather===3&&!G.hasGreenhouse?.3:1;
+  const speedBonus=G.speedCount>0?Math.min(1+G.speedCount*0.05,1.2):1;
+  const rate=Math.max(0.1,rainBonus*snowPenalty*speedBonus);
+  const perStage=cd.growTime/rate;
+  const remainThisStage=Math.max(0,(cd.growTime-(cr.growTimer||0))/rate);
+  return remainThisStage+(stagesLeft-1)*perStage;
+}
+function getEstimatedProductTime(a){
+  const ad=ANIMALS[a.type];
+  if(!ad||ad.prodTime<=0||a.retired)return 0;
+  const weatherBonus=G.weather===0?1.2:G.weather===1?1.1:1;
+  const speedBonus=G.speedCount>0?Math.min(1+G.speedCount*0.05,1.2):1;
+  const ageRatio=a.age/(ad.lifespan||100);
+  const prodBonus=ageRatio<0.33?1:ageRatio<0.66?1.2:0.7;
+  const stressPenalty=G.animalStressed?0.5:1;
+  const totalBonus=weatherBonus*speedBonus*prodBonus*stressPenalty;
+  return Math.max(0,(ad.prodTime-(a.prodTimer||0))/totalBonus);
 }
 
 // Game Logic
 function gameTick(){
 G.tick++;
-if(G.tick%((60/G.speed)|0)===0){
+// 친구 농장 방문 중에는 내 농장 경제/진행 시뮬레이션을 멈춘다(상태 오염 방지). 화면은 계속 그린다.
+const _visiting=(typeof MP!=='undefined'&&MP.visiting);
+if(!_visiting&&G.tick%((60/G.speed)|0)===0){
 G.hour++;
 if(G.hour>=24){
 G.hour=0;G.day++;
@@ -780,6 +902,9 @@ if(G.hour%6===0)updateWeather();
 updateAnimals();
 updateCrops();
 checkAchievements();
+checkMissions();
+checkBankruptcy();
+updateGoldenFarmProgress();
 }
 updateUI();
 render();
@@ -787,11 +912,25 @@ requestAnimationFrame(gameTick);
 }
 
 function dailyUpdate(){
-// Feed costs
-let feedCost=0;
-G.animals.forEach(a=>{const ad=ANIMALS[a.type];feedCost+=ad.feedCost});
-if(G.money>=feedCost){G.money-=feedCost}
-else{showToast('사료비 부족! 동물들이 배고파요 😢')}
+// 사료 소비: 돈이 아니라 feedStock(사료 재고)에서 차감 (이중차감 방지)
+let feedNeeded=0;
+G.animals.forEach(a=>{const ad=ANIMALS[a.type];feedNeeded+=ad.feedCost});
+if(G.feedStock>=feedNeeded){
+G.feedStock-=feedNeeded;
+G.animalStressed=false;
+if(feedNeeded>0&&G.feedStock<=G.feedCapacity*0.25)showToast('💡 사료가 곧 떨어져요. 사료를 보충하세요!');
+}else{
+G.feedStock=0;
+G.animalStressed=true; // 다음 보충 전까지 생산 50% 페널티 (updateAnimals에서 적용)
+if(G.animals.length>0)showToast('⚠️ 사료가 부족해요! 동물들이 약해졌어요 😢');
+}
+
+// 역할 동물 일일 피드백 (강아지=보호, 고양이=해충퇴치)
+if(G.guardCount>0&&Math.random()<Math.min(0.15*G.guardCount,0.6))showToast('🐕 강아지가 농장을 지켜줬어요!');
+if(G.pestCount>0&&Math.random()<Math.min(0.20*G.pestCount,0.7))showToast('🐱 고양이가 해충을 잡아줬어요!');
+
+// 사료 위기 구제 체크 (동물은 있는데 사료도 돈도 없을 때)
+checkBankruptcy();
 
 // Season change every 7 days
 if(G.day%7===0){
@@ -810,15 +949,27 @@ else G.weather=r<.5?0:r<.8?2:1;
 }
 
 function updateAnimals(){
+// 말(speed) 보유 시 생산속도 보너스(마리당 +5%, 최대 +20%), 사료부족 시 50% 페널티
+const speedBonus=G.speedCount>0?Math.min(1+G.speedCount*0.05,1.2):1;
+const stressPenalty=G.animalStressed?0.5:1;
 G.animals.forEach(a=>{
 const ad=ANIMALS[a.type];
-if(ad.prodTime>0){
+const ageRatio=a.age/(ad.lifespan||100);
+// 수명 만료 → 은퇴(생산 정지). 나이는 계속 들어감(추모/교체 안내용)
+if(ageRatio>=1)a.retired=true;
+if(ad.prodTime>0&&!a.retired){
 a.prodTimer=(a.prodTimer||0)+1;
-const bonus=G.weather===0?1.2:G.weather===1?1.1:1;
-if(a.prodTimer>=ad.prodTime/bonus){
+const weatherBonus=G.weather===0?1.2:G.weather===1?1.1:1;
+// 노화 단계: 어림(기본) → 전성기(+20%) → 노령(-30%)
+const prodBonus=ageRatio<0.33?1:ageRatio<0.66?1.2:0.7;
+const totalBonus=weatherBonus*speedBonus*prodBonus*stressPenalty;
+if(a.prodTimer>=ad.prodTime/totalBonus){
 a.prodTimer=0;
+if((a.productCount||0)<STACK_MAX){ // 보관 한도까지만 누적 (경제 폭주 방지)
+a.productCount=(a.productCount||0)+1;
 const cell=G.grid[a.gy]?.[a.gx];
-if(cell)cell.hasProduct=true;
+if(cell){cell.hasProduct=true;cell.productCount=(cell.productCount||0)+1;}
+}
 }
 }
 a.age=(a.age||0)+1;
@@ -826,6 +977,7 @@ a.age=(a.age||0)+1;
 }
 
 function updateCrops(){
+const speedBonus=G.speedCount>0?Math.min(1+G.speedCount*0.05,1.2):1;
 G.crops.forEach((cr,i)=>{
 if(cr.stage>=3)return;
 const cd=CROPS[cr.key];
@@ -833,7 +985,7 @@ const seasonMatch=SEASONS[G.season]===cd.season||G.hasGreenhouse;
 if(!seasonMatch&&G.season!==(SEASONS.indexOf(cd.season)))return;
 const rainBonus=G.weather===1?1.5:1;
 const snowPenalty=G.weather===3&&!G.hasGreenhouse?.3:1;
-cr.growTimer=(cr.growTimer||0)+rainBonus*snowPenalty;
+cr.growTimer=(cr.growTimer||0)+(rainBonus*snowPenalty*speedBonus);
 if(cr.growTimer>=cd.growTime){
 cr.growTimer=0;cr.stage=Math.min(cr.stage+1,3);
 const cell=G.grid[cr.gy]?.[cr.gx];
@@ -851,6 +1003,75 @@ showAchieve(a);
 });
 }
 
+// ── 진행 시스템 함수군 ──
+function calculateLevel(){
+  const minFame=LEVEL_THRESHOLDS[G.level-1]?LEVEL_THRESHOLDS[G.level-1].fameReq:0;
+  const nextLv=G.level<LEVEL_THRESHOLDS.length?LEVEL_THRESHOLDS[G.level]:{fameReq:Infinity};
+  return{canLevelUp:G.fame>=nextLv.fameReq,nextThreshold:nextLv.fameReq,progress:G.fame-minFame,needed:Math.max(0,nextLv.fameReq-G.fame)};
+}
+function tryLevelUp(){
+  let safety=0;
+  while(G.level<LEVEL_THRESHOLDS.length&&G.fame>=LEVEL_THRESHOLDS[G.level].fameReq&&safety++<10){
+    G.level++;
+    showAchieve({icon:'⬆️',name:'농장 레벨 업!',desc:'레벨 '+G.level+' 달성! 새 동물·작물·건물이 해금됐어요!'});
+  }
+}
+function isItemUnlocked(type,key){
+  const cat=type==='animal'?'animals':type==='crop'?'crops':'buildings';
+  for(let i=0;i<G.level&&i<LEVEL_THRESHOLDS.length;i++){
+    if(LEVEL_THRESHOLDS[i].unlockedItems[cat].indexOf(key)>=0)return true;
+  }
+  return false;
+}
+function unlockLevelOf(type,key){
+  const cat=type==='animal'?'animals':type==='crop'?'crops':'buildings';
+  for(let i=0;i<LEVEL_THRESHOLDS.length;i++){
+    if(LEVEL_THRESHOLDS[i].unlockedItems[cat].indexOf(key)>=0)return LEVEL_THRESHOLDS[i].level;
+  }
+  return 1;
+}
+function refreshDailyMissions(){
+  if(G.missionLastRefresh===G.day&&G.dailyMissions&&G.dailyMissions.length>0)return;
+  G.missionLastRefresh=G.day;
+  G.missionProgress={};
+  G.dailyMissions=[];
+  const pool=MISSION_TEMPLATES.slice();
+  for(let i=0;i<3&&pool.length>0;i++){
+    const idx=Math.floor(Math.random()*pool.length);
+    const t=pool.splice(idx,1)[0];
+    G.dailyMissions.push({id:t.id,title:t.title,desc:t.desc,reward:t.reward,completed:false});
+  }
+}
+function checkMissions(){
+  refreshDailyMissions();
+  G.dailyMissions.forEach(m=>{
+    if(m.completed)return;
+    const tmpl=MISSION_TEMPLATES.find(t=>t.id===m.id);
+    if(tmpl&&tmpl.check()){
+      m.completed=true;
+      G.fame+=m.reward;
+      showToast('✅ 미션 완료: '+m.title+' +'+m.reward+'명성');
+      try{AU.coin()}catch(_){}
+      tryLevelUp();
+    }
+  });
+}
+function checkBankruptcy(){
+  if(G.money>=0)return;
+  if(G.lastBankruptcyDay===G.day)return;
+  G.lastBankruptcyDay=G.day;
+  G.bankruptcyCount++;
+  G.money+=SOFT_FAILURE_EVENTS[0].amount;
+  showToast(SOFT_FAILURE_EVENTS[0].desc);
+  showAchieve({icon:'💙',name:'정부 지원금!',desc:'위기에서 벗어났어요. 다시 화이팅!'});
+  try{AU.coin()}catch(_){}
+}
+function updateGoldenFarmProgress(){
+  let prog=0;
+  GOLDEN_FARM_TARGETS.forEach(t=>{if(t.met())prog+=t.progress});
+  G.goldenFarmProgress=Math.min(prog,100);
+}
+
 // Tools & Placement
 G.setTool=function(t){
 G.tool=t;G.placing=null;
@@ -860,20 +1081,46 @@ if(btn)btn.classList.add('sel');
 };
 
 G.toggleSpeed=function(){
-G.speed=G.speed>=4?1:G.speed*2;
-showToast('속도: x'+G.speed);
+if(!G.speedLevels)G.speedLevels=[0.5,1,2,4];
+G.speedIndex=((typeof G.speedIndex==='number'?G.speedIndex:1)+1)%G.speedLevels.length;
+G.speed=G.speedLevels[G.speedIndex];
+const t=(G.speed===0.5?'0.5':G.speed)+'배';
+const sl=document.getElementById('speedLabel');if(sl)sl.textContent=t;
+showToast('속도: '+t);
 };
 
 G.openShop=function(type){
-let html='<h2>'+(type==='animal'?'🐄 동물 구매':type==='crop'?'🌱 씨앗 구매':'🏠 건물 짓기')+'</h2>';
+let html='<h2>'+(type==='animal'?'🐄 동물 구매':type==='crop'?'🌱 씨앗 구매':type==='feed'?'🌾 사료 구매':'🏠 건물 짓기')+'</h2>';
+// 사료 구매 탭
+if(type==='feed'){
+const feedPrice=50,feedAdd=10;
+const canBuy=G.feedStock<G.feedCapacity&&G.money>=feedPrice;
+html+=`<p style="font-size:12px;color:#666">현재 사료: <b>${G.feedStock}/${G.feedCapacity}</b></p>`;
+html+='<div class="item-grid">';
+html+=`<div class="item-card" ${canBuy?'onclick="G.buyFeed()"':''} style="opacity:${canBuy?1:0.5}">
+<div class="icon">🌾</div><div>사료 보충</div>
+<div class="price">${feedPrice}원 → +${feedAdd}</div>
+${G.feedStock>=G.feedCapacity?'<div style="color:green;font-size:10px">가득 찼어요</div>':(G.money<feedPrice?'<div style="color:red;font-size:10px">돈이 부족해요</div>':'')}
+</div>`;
+html+='</div>';
+html+='<div class="eco-box">💡 사일로를 지으면 사료를 더 많이 보관할 수 있어요!</div>';
+openModal(html);
+return;
+}
+// 레벨/명성 헤더 + 다음 레벨 안내
+html+=`<div style="font-size:11px;color:#666;margin-bottom:8px">📍 농장 레벨 <b>${G.level}</b> · 명성 <b>${G.fame}</b></div>`;
+const lv=calculateLevel();
+if(G.level<LEVEL_THRESHOLDS.length)html+=`<div style="font-size:11px;color:#d4760a;margin-bottom:8px">⬆️ 다음 레벨까지 명성 <b>${lv.needed}</b></div>`;
 html+='<div class="item-grid">';
 const items=type==='animal'?ANIMALS:type==='crop'?CROPS:BUILDINGS;
 for(const[k,v]of Object.entries(items)){
+const unlocked=isItemUnlocked(type,k);
 const canGrow=type==='crop'?(SEASONS[G.season]===v.season||G.hasGreenhouse?'':'❌ 계절 안 맞음'):'';
-html+=`<div class="item-card" onclick="G.selectItem('${type}','${k}')">
-<div class="icon">${v.icon}</div><div>${v.name}</div>
+const click=unlocked?`G.selectItem('${type}','${k}')`:`showToast('레벨 ${unlockLevelOf(type,k)}에 해금돼요!')`;
+html+=`<div class="item-card" onclick="${click}" style="${unlocked?'':'opacity:.55;background:#eee'}">
+<div class="icon">${unlocked?'':'🔒'}${v.icon}</div><div>${v.name}</div>
 <div class="price">${v.cost}원</div>
-${canGrow?'<div style="color:red;font-size:10px">'+canGrow+'</div>':''}
+${!unlocked?'<div style="color:#888;font-size:10px">레벨 '+unlockLevelOf(type,k)+' 필요</div>':(canGrow?'<div style="color:red;font-size:10px">'+canGrow+'</div>':'')}
 </div>`;
 }
 html+='</div>';
@@ -882,18 +1129,31 @@ openModal(html);
 
 G.selectItem=function(type,key){
 closeModal();
+if(type==='feed')return; // 사료는 selectItem 경로를 타지 않음
+if(!isItemUnlocked(type,key)){showToast('레벨 '+unlockLevelOf(type,key)+'에 해금돼요!');return;}
 const items=type==='animal'?ANIMALS:type==='crop'?CROPS:BUILDINGS;
 const item=items[key];
 // Show fact
 let html=`<h2>${item.icon} ${item.name}</h2>`;
 html+=`<div class="fact-box">💡 ${item.fact||item.desc}</div>`;
 html+=`<p>가격: <b>${item.cost}원</b></p>`;
-if(item.product)html+=`<p>생산물: ${item.product} (${item.prodVal}원)</p>`;
-if(item.feed)html+=`<p>먹이: ${item.feed} (하루 ${item.feedCost}원)</p>`;
-if(item.growTime)html+=`<p>성장 시간: ${item.growTime}시간</p>`;
-if(item.sellPrice)html+=`<p>수확 판매가: ${item.sellPrice}원</p>`;
+if(item.product)html+=`<p>생산물: ${item.product} (오늘 ${getPriceForProduct(item.prodVal,G.day)}원)</p>`;
+if(item.feed)html+=`<p>먹이: ${item.feed} (하루 ${item.feedCost} 사료)</p>`;
+if(item.growTime)html+=`<p>성장 시간: 약 ${Math.ceil(item.growTime*3/24*10)/10}일</p>`;
+if(item.sellPrice)html+=`<p>수확 판매가: 오늘 ${getPriceForProduct(item.sellPrice,G.day)}원</p>`;
 html+=`<br><button class="bb" style="width:100%" onclick="G.startPlace('${type}','${key}');closeModal()">🏗️ 배치하기</button>`;
 openModal(html);
+};
+
+G.buyFeed=function(){
+const feedPrice=50,feedAdd=10;
+if(G.money<feedPrice){showToast('돈이 부족해요!');AU.error();return}
+if(G.feedStock>=G.feedCapacity){showToast('사료 저장소가 가득 찼어요!');return}
+G.money-=feedPrice;
+G.feedStock=Math.min(G.feedStock+feedAdd,G.feedCapacity);
+try{AU.coin()}catch(_){}
+closeModal();
+showToast('사료 보충! +'+feedAdd);
 };
 
 G.startPlace=function(type,key){
@@ -924,9 +1184,13 @@ G.money-=item.cost;
 if(p.type==='building')AU.build();else AU.place();
 
 if(p.type==='animal'){
-const a={type:p.key,gx,gy,age:0,prodTimer:0};
+const a={type:p.key,gx,gy,age:0,prodTimer:0,productCount:0,retired:false};
+const ad=ANIMALS[p.key];
+if(ad.guard)G.guardCount++;
+if(ad.pest)G.pestCount++;
+if(ad.speed)G.speedCount++;
 G.animals.push(a);
-G.grid[gy][gx]={type:'animal',key:p.key,hasProduct:false};
+G.grid[gy][gx]={type:'animal',key:p.key,hasProduct:false,productCount:0};
 setTimeout(()=>AU.animalCry(p.key),200);
 }else if(p.type==='crop'){
 const cr={key:p.key,gx,gy,stage:0,growTimer:0};
@@ -939,7 +1203,7 @@ G.buildings.push({key:p.key,gx,gy});
 G.grid[gy][gx]={type:p.type==='building'&&p.key==='pond'?'water':'building',key:p.key};
 if(p.key==='greenhouse')G.hasGreenhouse=true;
 if(p.key==='market_b')G.marketBonus=1.2;
-if(p.key==='silo')G.storageBonus+=50;
+if(p.key==='silo'){G.storageBonus+=50;G.feedCapacity+=50;}
 }
 
 G.placing=null;G.tool='select';
@@ -956,16 +1220,35 @@ if(!cell)return;
 if(cell.type==='animal'){
 const ad=ANIMALS[cell.key];
 AU.animalCry(cell.key);
+const anim=G.animals.find(a=>a.gx===gx&&a.gy===gy);
+const count=cell.productCount||0;
 let html=`<h2>${ad.icon} ${ad.name}</h2>`;
 const _npcLine=(window.NPC&&NPC.ready)?NPC.say(cell.key,{season:G.season}):null;
 if(_npcLine){html+=`<div class="fact-box" style="background:#fff8dc">💬 "${_npcLine}"</div>`;}
 html+=`<div class="fact-box">💡 ${ad.fact}</div>`;
-const anim=G.animals.find(a=>a.gx===gx&&a.gy===gy);
-if(anim)html+=`<p>나이: ${anim.age}일</p>`;
-if(cell.hasProduct){
-html+=`<br><button class="bb" style="width:100%" onclick="G.collectProduct(${gx},${gy});closeModal()">📦 ${ad.product} 수확 (+${Math.round(ad.prodVal*G.marketBonus)}원)</button>`;
+// 나이 / 노화 단계 / 은퇴 (lifespan)
+if(anim){
+const ageRatio=anim.age/(ad.lifespan||100);
+let stage=ageRatio>=1?'은퇴 (교체 필요)':ageRatio>=0.66?'노령':ageRatio>=0.33?'전성기':'어림기';
+html+=`<p>나이: ${anim.age}일 · 단계: ${stage}</p>`;
+if(anim.retired)html+=`<p style="color:#999;font-style:italic">이제 푹 쉬고 있어요. 그동안 고마웠어요! 제거하고 새 친구를 맞이해보세요. 🌈</p>`;
+else if(ageRatio>=0.66)html+=`<p style="color:#ff6b00;font-weight:bold">⚠️ 곧 은퇴할 나이예요. 교체를 준비해보세요!</p>`;
 }
-if(ad.prodTime>0&&!cell.hasProduct){
+// 역할 정보 (animal-roles)
+if(ad.guard)html+=`<p style="color:#2d5a1e;font-weight:bold">🐕 농장 지킴이: 매일 농장을 보호해요</p>`;
+if(ad.pest)html+=`<p style="color:#2d5a1e;font-weight:bold">🐱 해충 사냥꾼: 생산물을 지켜줘요</p>`;
+if(ad.speed)html+=`<p style="color:#2d5a1e;font-weight:bold">🐴 일꾼: 생산·작물 성장 +5% 가속 (최대 +20%)</p>`;
+// 다음 생산까지 남은 시간 (time-clarity)
+if(anim&&!anim.retired&&ad.prodTime>0&&count===0){
+html+=`<div class="fact-box" style="background:#e8f5e9;border-left-color:#4caf50">⏱️ 다음 ${ad.product}까지 ${formatTimeRemaining(getEstimatedProductTime(anim))}</div>`;
+}
+// 누적 수확 버튼 (idle-core × market 가격)
+if(anim&&!anim.retired&&(cell.hasProduct||count>0)){
+const n=Math.max(count,1);
+const total=getPriceForProduct(ad.prodVal,G.day)*n;
+html+=`<br><button class="bb" style="width:100%" onclick="G.collectProduct(${gx},${gy});closeModal()">📦 ${ad.product} ×${n} 거두기 (+${total}원)</button>`;
+}
+if(anim&&!anim.retired&&ad.prodTime>0&&count===0&&!cell.hasProduct){
 const mg=cell.key==='chicken'?'egg':cell.key==='cow'?'milk':cell.key==='sheep'?'wool':null;
 if(mg)html+=`<br><button class="bb" style="width:100%" onclick="G.startMini('${mg}');closeModal()">🎮 미니게임</button>`;
 }
@@ -983,8 +1266,12 @@ if(_card.tip)html+=`<div class="fact-box">🌱 재배: ${_card.tip}</div>`;
 if(_card.nutrition)html+=`<div class="fact-box">🥕 영양: ${_card.nutrition}</div>`;
 if(_card.history)html+=`<div class="fact-box">📜 역사: ${_card.history}</div>`;
 }
+const crop=G.crops.find(c=>c.gx===gx&&c.gy===gy);
+if(crop&&cell.stage<3){
+html+=`<div class="fact-box" style="background:#fff3e0;border-left-color:#ff9800">⏱️ 수확까지 ${formatTimeRemaining(getEstimatedCropTime(crop))}</div>`;
+}
 if(cell.stage>=3){
-html+=`<br><button class="bb" style="width:100%" onclick="G.harvestCrop(${gx},${gy});closeModal()">🌾 수확 (+${Math.round(cd.sellPrice*G.marketBonus)}원)</button>`;
+html+=`<br><button class="bb" style="width:100%" onclick="G.harvestCrop(${gx},${gy});closeModal()">🌾 수확 (+${getPriceForProduct(cd.sellPrice,G.day)}원)</button>`;
 }
 openModal(html);
 }else if(cell.type==='building'||cell.type==='water'){
@@ -996,75 +1283,137 @@ openModal(html);
 
 G.collectProduct=function(gx,gy){
 const cell=G.grid[gy]?.[gx];
-if(!cell||!cell.hasProduct)return;
+if(!cell)return;
+const anim=G.animals.find(a=>a.gx===gx&&a.gy===gy);
+if(anim&&anim.retired){showToast('은퇴한 동물이에요. 새 친구를 맞이해보세요!');return;}
+const count=cell.productCount||0;
+if(count<=0&&!cell.hasProduct)return;
 const ad=ANIMALS[cell.key];
-const val=Math.round(ad.prodVal*G.marketBonus);
-G.money+=val;
-cell.hasProduct=false;
-G.totalSales++;
+const n=Math.max(count,1);
+const unit=getPriceForProduct(ad.prodVal,G.day); // 노령 감소는 생산속도에 이미 반영(이중 적용 방지)
+const total=unit*n;
+G.money+=total;
+cell.productCount=0;cell.hasProduct=false;
+if(anim)anim.productCount=0; // ★ 동물 객체 카운터도 동기화(안 하면 STACK_MAX 도달 후 영구 생산 정지)
+G.totalSales+=n;
+G.fame+=Math.ceil(total/10);
+G.missionProgress.sold_count=(G.missionProgress.sold_count||0)+n;
+G.missionProgress.harvest_count=(G.missionProgress.harvest_count||0)+n;
 AU.coin();
-showToast(ad.product+' 수확! +'+val+'원');
+showToast(count>0?ad.product+' ×'+n+' 수확! +'+total+'원':ad.product+' 수확! +'+total+'원');
+tryLevelUp();
 };
 
 G.harvestCrop=function(gx,gy){
 const cell=G.grid[gy]?.[gx];
 if(!cell||cell.stage<3)return;
 const cd=CROPS[cell.key];
-const val=Math.round(cd.sellPrice*G.marketBonus);
+const val=getPriceForProduct(cd.sellPrice,G.day);
 G.money+=val;
 G.totalHarvest++;G.totalSales++;
+G.fame+=Math.ceil(val/8);
+if(!G.missionProgress.harvest_types)G.missionProgress.harvest_types={};
+G.missionProgress.harvest_types[cell.key]=true;
+G.missionProgress.harvest_count=(G.missionProgress.harvest_count||0)+1;
 G.grid[gy][gx]=null;
 G.crops=G.crops.filter(c=>!(c.gx===gx&&c.gy===gy));
 AU.harvest();
 showToast(cd.name+' 수확! +'+val+'원');
+tryLevelUp();
 };
 
 G.removeEntity=function(gx,gy){
+const cell=G.grid[gy]?.[gx];
+if(cell&&cell.type==='animal'){
+  const ad=ANIMALS[cell.key];
+  if(ad&&ad.guard)G.guardCount=Math.max(0,G.guardCount-1);
+  if(ad&&ad.pest)G.pestCount=Math.max(0,G.pestCount-1);
+  if(ad&&ad.speed)G.speedCount=Math.max(0,G.speedCount-1);
+}
 G.grid[gy][gx]=null;
 G.animals=G.animals.filter(a=>!(a.gx===gx&&a.gy===gy));
 G.crops=G.crops.filter(c=>!(c.gx===gx&&c.gy===gy));
 G.buildings=G.buildings.filter(b=>!(b.gx===gx&&b.gy===gy));
+recomputeBuildingBonuses(); // 건물 제거 시 보너스 재계산 (영구 보너스 잔존 방지)
 showToast('제거했어요');
 };
+// 보유 건물 목록으로부터 건물 파생 보너스를 매번 다시 계산한다.
+// (제거/중복 보유 모두 정확. market_b·greenhouse·silo가 제거되면 보너스도 사라진다.)
+function recomputeBuildingBonuses(){
+  let siloCount=0,hasMarket=false,hasGreen=false;
+  G.buildings.forEach(b=>{
+    if(b.key==='silo')siloCount++;
+    else if(b.key==='market_b')hasMarket=true;
+    else if(b.key==='greenhouse')hasGreen=true;
+  });
+  G.marketBonus=hasMarket?1.2:1;
+  G.hasGreenhouse=hasGreen;
+  G.storageBonus=siloCount*50;
+  G.feedCapacity=200+G.storageBonus;
+  if(G.feedStock>G.feedCapacity)G.feedStock=G.feedCapacity;
+}
 
-// Market
+// Market — 오늘의 시세 정보판 (수확/수집 시 실제 적용되는 가격과 동일)
 G.openMarket=function(){
-let html='<h2>🏪 시장</h2><p>현재 가격 (수요에 따라 변동)</p>';
-html+='<div style="max-height:50vh;overflow-y:auto">';
-// Products from animals
+const mult=getPriceMult(G.day);
+const trend=mult>=1.1?'📈 오늘은 값이 좋아요!':mult<=0.9?'📉 오늘은 값이 낮아요. 기다려도 좋아요.':'➖ 오늘은 보통이에요.';
+let html='<h2>🏪 시장 시세</h2>';
+html+=`<p style="font-size:13px">${G.day}일차 시세 — ${trend}</p>`;
+html+='<div style="max-height:46vh;overflow-y:auto">';
 html+='<h3>🐄 축산물</h3>';
 for(const[k,v]of Object.entries(ANIMALS)){
 if(v.prodVal>0){
-const price=Math.round(v.prodVal*(0.8+Math.random()*0.4)*G.marketBonus);
+const price=getPriceForProduct(v.prodVal,G.day);
 html+=`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ddd">
 <span>${v.icon} ${v.product}</span><span style="color:#d4760a;font-weight:bold">${price}원</span></div>`;
 }
 }
 html+='<h3>🌱 농산물</h3>';
 for(const[k,v]of Object.entries(CROPS)){
-const price=Math.round(v.sellPrice*(0.8+Math.random()*0.4)*G.marketBonus);
+const price=getPriceForProduct(v.sellPrice,G.day);
 html+=`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ddd">
 <span>${v.icon} ${v.name}</span><span style="color:#d4760a;font-weight:bold">${price}원</span></div>`;
 }
 html+='</div>';
-html+=`<div class="eco-box">💡 비가 오면 작물이 빨리 자라요! 맑은 날에는 동물이 더 많이 생산해요.</div>`;
-if(G.marketBonus>1)html+='<p style="color:green">✅ 직판장 보너스: 판매가 +20%</p>';
+html+=`<div class="eco-box">💡 가격은 <b>매일 바뀌어요!</b> 동물 생산물은 모았다가 값이 좋은 날 거두면 더 많이 벌 수 있어요. 비 오는 날엔 작물이 빨리 자라요!</div>`;
+if(G.marketBonus>1)html+='<p style="color:green">✅ 직판장 보너스: 판매가 +20% 적용 중</p>';
 openModal(html);
 };
 
 // Learning
 G.openLearn=function(){
-let html='<h2>📚 생태계 학습</h2>';
+let html='<h2>📚 학습 & 미션</h2>';
+refreshDailyMissions();
+html+='<h3 style="color:#2d5a1e">🎯 오늘의 미션</h3>';
+if(!G.dailyMissions||G.dailyMissions.length===0){html+='<div class="eco-box">오늘 미션이 없어요!</div>';}
+else{G.dailyMissions.forEach(m=>{
+const done=m.completed;
+html+=`<div class="eco-box" style="background:${done?'#c8e6c9':'#fff3e0'};border-left-color:${done?'#4caf50':'#ff9800'}">${done?'✅':'⏳'} <b>${m.title}</b><br><span style="font-size:11px;color:#666">${m.desc}</span> <span style="font-size:10px;color:#d4760a">+${m.reward}명성</span></div>`;
+});}
+html+='<h3 style="color:#2d5a1e;margin-top:12px">🌱 생태 지식</h3>';
 ECO_LESSONS.forEach((l,i)=>{
-html+=`<div class="eco-box" style="cursor:pointer" onclick="G.showLesson(${i})">
-${l.icon} <b>${l.title}</b></div>`;
+html+=`<div class="eco-box" style="cursor:pointer" onclick="G.showLesson(${i})">${l.icon} <b>${l.title}</b></div>`;
 });
-// Achievements
 html+='<h2 style="margin-top:12px">🏆 업적</h2>';
 ACHIEVEMENTS.forEach(a=>{
 const done=G.achieveUnlocked.includes(a.id);
 html+=`<div style="padding:4px 0;opacity:${done?1:.4}">${done?'✅':'⬜'} ${a.icon} ${a.name} - ${a.desc}</div>`;
 });
+openModal(html);
+};
+
+G.openGoldenFarm=function(){
+updateGoldenFarmProgress();
+let html='<h2>✨ 황금 농장의 꿈</h2>';
+html+='<p style="font-size:12px;color:#666">아래 목표를 모두 이루면 진정한 황금 농장이 돼요!</p>';
+html+=`<div style="width:100%;height:20px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0"><div style="height:100%;background:linear-gradient(90deg,#ffd700,#ffaa00);width:${G.goldenFarmProgress}%;transition:width .3s ease"></div></div>`;
+html+=`<p style="text-align:center;font-weight:bold;color:#d4760a">진행도 ${G.goldenFarmProgress}%</p>`;
+GOLDEN_FARM_TARGETS.forEach(t=>{
+const ok=t.met();
+html+=`<div style="padding:6px 0;opacity:${ok?1:.5};${ok?'color:#4caf50;font-weight:bold':''}">${ok?'✅':'⬜'} ${t.name}<span style="float:right;font-size:10px;color:#888">${t.desc}</span></div>`;
+});
+if(G.goldenFarmProgress>=100)html+='<div class="fact-box" style="text-align:center;margin-top:8px"><b>🌟 축하합니다!</b><br>당신의 농장은 이제 황금 농장이에요!</div>';
+html+='<br><button class="bb" style="width:100%" onclick="closeModal()">닫기</button>';
 openModal(html);
 };
 
@@ -1363,6 +1712,7 @@ C.addEventListener('dblclick',e=>{
 
 // Save/Load
 G.saveGame=function(){
+G.lastSaveTime=Date.now();
 const sv={
 money:G.money,day:G.day,hour:G.hour,season:G.season,year:G.year,
 weather:G.weather,animals:G.animals,crops:G.crops,buildings:G.buildings,
@@ -1370,7 +1720,13 @@ grid:G.grid,totalHarvest:G.totalHarvest,totalSales:G.totalSales,
 cropTypes:G.cropTypes,learnCount:G.learnCount,achieveUnlocked:G.achieveUnlocked,
 cropTypesPlanted:[...G.cropTypesPlanted],feedStock:G.feedStock,
 marketBonus:G.marketBonus,storageBonus:G.storageBonus,hasGreenhouse:G.hasGreenhouse,
-zoom:G.zoom,camX:G.camX,camY:G.camY
+zoom:G.zoom,camX:G.camX,camY:G.camY,
+lastSaveTime:G.lastSaveTime,inventory:G.inventory,
+guardCount:G.guardCount,pestCount:G.pestCount,speedCount:G.speedCount,feedCapacity:G.feedCapacity,
+level:G.level,fame:G.fame,dailyMissions:G.dailyMissions,missionProgress:G.missionProgress,
+missionLastRefresh:G.missionLastRefresh,bankruptcyCount:G.bankruptcyCount,
+lastBankruptcyDay:G.lastBankruptcyDay,goldenFarmProgress:G.goldenFarmProgress,
+speed:G.speed,speedIndex:G.speedIndex
 };
 localStorage.setItem('animalFarmSave',JSON.stringify(sv));
 };
@@ -1382,9 +1738,58 @@ try{
 const sv=JSON.parse(d);
 Object.assign(G,sv);
 G.cropTypesPlanted=new Set(sv.cropTypesPlanted||[]);
+// ── 하위호환 기본값 가드 (구버전 세이브에 신규 필드 없음) ──
+if(!G.inventory||typeof G.inventory!=='object')G.inventory={};
+if(typeof G.guardCount!=='number')G.guardCount=0;
+if(typeof G.pestCount!=='number')G.pestCount=0;
+if(typeof G.speedCount!=='number')G.speedCount=0;
+if(typeof G.feedStock!=='number')G.feedStock=100;
+if(typeof G.feedCapacity!=='number')G.feedCapacity=200+(G.storageBonus||0);
+G.animalStressed=false;
+if(typeof G.level!=='number')G.level=1;
+if(typeof G.fame!=='number')G.fame=0;
+if(!Array.isArray(G.dailyMissions))G.dailyMissions=[];
+if(typeof G.missionProgress!=='object'||!G.missionProgress)G.missionProgress={};
+if(typeof G.missionLastRefresh!=='number')G.missionLastRefresh=0;
+if(typeof G.bankruptcyCount!=='number')G.bankruptcyCount=0;
+if(typeof G.lastBankruptcyDay!=='number')G.lastBankruptcyDay=0;
+if(typeof G.goldenFarmProgress!=='number')G.goldenFarmProgress=0;
+if(!Array.isArray(G.speedLevels))G.speedLevels=[0.5,1,2,4];
+if(typeof G.speedIndex!=='number')G.speedIndex=1;
+if(typeof G.speed!=='number')G.speed=G.speedLevels[G.speedIndex]||1;
+// 동물/그리드 신규 필드 가드
+if(Array.isArray(G.animals))G.animals.forEach(a=>{
+if(typeof a.age!=='number')a.age=0;
+if(typeof a.retired!=='boolean')a.retired=false;
+if(typeof a.productCount!=='number')a.productCount=0;
+});
+if(Array.isArray(G.grid))G.grid.forEach(row=>{if(Array.isArray(row))row.forEach(c=>{if(c&&c.type==='animal'&&typeof c.productCount!=='number')c.productCount=0;});});
+recomputeBuildingBonuses(); // 보유 건물로부터 marketBonus/storageBonus/feedCapacity/hasGreenhouse 재동기화(구버전 세이브·과거 desync 정정)
 G.tick=0;G.tool='select';G.placing=null;G.miniActive=false;
 if(typeof G.zoom!=='number'||G.zoom<G.minZoom||G.zoom>G.maxZoom)G.zoom=1.0;
 if(ZOOM&&ZOOM.updateLabel)ZOOM.updateLabel();
+const _sl=document.getElementById('speedLabel');if(_sl)_sl.textContent=(G.speed===0.5?'0.5':G.speed)+'배';
+// ── 오프라인 누적 (보관 한도까지만, 시계 되감기 가드, 8시간 캡) ──
+G.lastSaveTime=G.lastSaveTime||Date.now();
+const elapsedSec=Math.min(Math.max(0,(Date.now()-G.lastSaveTime)/1000),28800);
+G.offlineEarnings={};
+if(elapsedSec>0&&Array.isArray(G.animals)){
+G.animals.forEach(a=>{
+const ad=ANIMALS[a.type];
+if(ad&&ad.prodTime>0&&!a.retired){
+const periodSec=Math.max(0.5,ad.prodTime/1.1);// 1게임시간≈1실초(1x), 평균 날씨보너스 1.1 근사
+const ticks=Math.floor(elapsedSec/periodSec);
+const cur=a.productCount||0;
+const add=Math.max(0,Math.min(ticks,STACK_MAX-cur));
+if(add>0){
+a.productCount=cur+add;
+const cell=G.grid[a.gy]?.[a.gx];
+if(cell){cell.hasProduct=true;cell.productCount=(cell.productCount||0)+add;}
+G.offlineEarnings[a.type]=(G.offlineEarnings[a.type]||0)+add;
+}
+}
+});
+}
 return true;
 }catch(e){return false}
 };
@@ -1457,8 +1862,12 @@ const MP={
     if(!this.hostBackup){
       this.hostBackup={
         grid:G.grid,animals:G.animals,crops:G.crops,buildings:G.buildings,
-        money:G.money,season:G.season,day:G.day,year:G.year,
-        hasGreenhouse:G.hasGreenhouse,
+        money:G.money,season:G.season,day:G.day,year:G.year,hour:G.hour,
+        hasGreenhouse:G.hasGreenhouse,marketBonus:G.marketBonus,storageBonus:G.storageBonus,
+        feedStock:G.feedStock,feedCapacity:G.feedCapacity,
+        guardCount:G.guardCount,pestCount:G.pestCount,speedCount:G.speedCount,
+        level:G.level,fame:G.fame,goldenFarmProgress:G.goldenFarmProgress,
+        dailyMissions:G.dailyMissions,missionProgress:G.missionProgress,missionLastRefresh:G.missionLastRefresh,
         cropTypesPlanted:new Set([...G.cropTypesPlanted])
       };
     }
@@ -1662,8 +2071,8 @@ const TUT={
       const spot=this._findEmpty(8,9)||this._findEmpty(9,8)||this._findAnyEmpty();
       if(spot){
         const[gx,gy]=spot;
-        G.animals.push({type:'chicken',gx,gy,age:0,prodTimer:0});
-        G.grid[gy][gx]={type:'animal',key:'chicken',hasProduct:false};
+        G.animals.push({type:'chicken',gx,gy,age:0,prodTimer:0,productCount:0,retired:false});
+        G.grid[gy][gx]={type:'animal',key:'chicken',hasProduct:false,productCount:0};
         showToast('🐔 무료 닭 한 마리 받았어요!');
         try{AU.coin()}catch(_){}
       }
@@ -1761,8 +2170,8 @@ if(!loaded){
 // Place starting items
 G.grid[7][7]={type:'building',key:'barn'};
 G.buildings.push({key:'barn',gx:7,gy:7});
-G.grid[8][8]={type:'animal',key:'chicken',hasProduct:false};
-G.animals.push({type:'chicken',gx:8,gy:8,age:0,prodTimer:0});
+G.grid[8][8]={type:'animal',key:'chicken',hasProduct:false,productCount:0};
+G.animals.push({type:'chicken',gx:8,gy:8,age:0,prodTimer:0,productCount:0,retired:false});
 }
 _splashProgress(65);
 AU.init();
@@ -1794,7 +2203,20 @@ _splashProgress(100);
 // Hide splash after a short polish delay, then show first-time welcome / tutorial
 setTimeout(()=>{
   hideSplash();
-  if(isFirstTime){
+  if(G.offlineEarnings&&Object.keys(G.offlineEarnings).length>0){
+    let html='<h2>🌟 다녀오셨어요!</h2>';
+    html+='<p style="font-size:14px;line-height:1.6">자리를 비운 동안 동물들이 열심히 일했어요! 동물을 눌러 거두어 보세요. 🧺</p>';
+    html+='<div class="fact-box" style="text-align:left">';
+    let totalCnt=0;
+    for(const type in G.offlineEarnings){
+      const ad=ANIMALS[type];const c=G.offlineEarnings[type];totalCnt+=c;
+      if(ad)html+='<div style="padding:2px 0">'+ad.icon+' '+ad.product+' ×'+c+'</div>';
+    }
+    html+='</div>';
+    html+='<p style="font-weight:bold;color:#d4760a">모두 '+totalCnt+'개가 쌓였어요!</p>';
+    html+='<br><button class="bb" style="width:100%" onclick="closeModal();'+(isFirstTime?'setTimeout(()=>showWelcome(),300);':'')+'">✨ 확인</button>';
+    openModal(html);
+  }else if(isFirstTime){
     setTimeout(()=>showWelcome(),650);
   }
 },650);
@@ -1809,19 +2231,44 @@ init();
  * ============================================================ */
 const CONS={
   url:'http://127.0.0.1:11434/api/generate',
-  model:'gemma4:e4b',
+  model:'gemma2',// 실존 모델로 수정 (gemma4:e4b 미존재) — 로컬 Ollama 전용
   history:[],
   online:false,
   pending:false,
+  useLocal:false,// localhost에서 Ollama 감지되면 true
   sysPrompt:'당신은 동물농장 게임의 친절한 AI 컨설턴트입니다. 농장 상태(JSON)나 사용자 질문을 받으면, 한국어로 1~3문장의 간단명료한 조언을 해주세요. 초등학생도 이해할 수 있게 쉽고 따뜻한 말투로, 이모지를 1~2개 섞어서 답하세요. 전문용어 금지.',
+  ruleAdvice:{
+    poorMoney:['💰 돈이 거의 없네요! 값싼 작물(감자·상추)을 심어 빨리 팔아보세요.','💸 동물 생산물을 모았다가 거두면 금방 돈이 모여요.'],
+    poorFeed:['🌾 사료가 곧 떨어져요! 상단 사료 막대를 눌러 사료를 보충하세요.','⚠️ 사료가 부족하면 동물 생산이 느려져요. 사일로를 지으면 더 많이 보관해요.'],
+    feedOk:['✅ 사료가 넉넉해요. 동물을 더 늘려도 괜찮아요!'],
+    noAnimals:['🐔 동물이 없어요! 닭부터 사서 달걀을 모아보세요.'],
+    fewAnimals:['🐾 동물이 적네요. 닭이나 오리를 더 사면 수익이 늘어요!'],
+    animalDiverse:['🦁 여러 종류의 동물을 키우고 있네요. 훌륭해요!'],
+    needGuard:['🐕 강아지·🐱 고양이를 키우면 농장을 지켜줘요. (레벨 4에 해금)'],
+    hasRoleAnimals:['🐴 일꾼 동물 덕분에 생산이 빨라지고 있어요!'],
+    noCrops:['🌱 작물을 아직 안 심었네요. 지금 계절에 맞는 작물을 심어보세요!'],
+    wrongSeason:['🌦️ 지금 계절에 안 맞는 작물이 있어요. 온실을 짓거나 제철 작물을 심어보세요.'],
+    goodCropSeason:['✨ 지금 심은 작물이 계절에 딱 맞아요!'],
+    cropsReady:['🌾 다 자란 작물이 있어요! 눌러서 수확하면 돈이 돼요.'],
+    productsReady:['🧺 동물이 모아둔 생산물이 있어요! 동물을 눌러 거두어 보세요.'],
+    needGreenhouse:['❄️ 온실을 지으면 겨울에도 작물을 기를 수 있어요!'],
+    needMarket:['🏪 직판장을 지으면 판매가가 20% 올라가요!'],
+    needSilo:['🏗️ 사일로를 지으면 사료를 더 많이 보관할 수 있어요.'],
+    marketTiming:['📈 시장 가격은 매일 달라져요. 값이 좋은 날 거두면 더 벌어요!'],
+    earlyGame:['🌟 잘 시작했어요! 닭과 감자로 첫 자금을 모아보세요.'],
+    midGame:['📈 이제 소·돼지 같은 큰 동물에 도전해봐도 좋아요!'],
+    lateGame:['🎯 농장이 잘 돌아가요! ✨황금 농장 목표에 도전해보세요.'],
+    mission:['🎯 오늘의 미션을 확인해보세요! 명성을 모으면 새 동물·작물이 해금돼요.']
+  },
   fallbackAdvice:[
     '🐄 동물이 부족하면 더 사 보세요! 닭은 저렴해서 시작용으로 좋아요.',
-    '🌾 사료가 떨어지면 동물이 굶어요. 시장에서 사료를 챙기세요!',
+    '🌾 사료가 떨어지면 동물이 굶어요. 상단 사료 막대를 눌러 보충하세요!',
     '🌱 봄에는 감자랑 딸기가 잘 자라요. 계절에 맞는 작물을 심어보세요.',
-    '💰 작물을 수확해서 시장에 팔면 돈을 모을 수 있어요!',
-    '🏚️ 헛간을 더 지으면 동물을 더 많이 키울 수 있어요.'
+    '💰 생산물을 모았다가 값이 좋은 날 거두면 돈을 더 벌어요!',
+    '🏚️ 명성을 모으면 레벨이 올라 새 동물·작물·건물이 해금돼요.'
   ],
   randAdvice(){return this.fallbackAdvice[Math.floor(Math.random()*this.fallbackAdvice.length)]},
+  getAdviceFromArray(arr){return Array.isArray(arr)&&arr.length>0?arr[Math.floor(Math.random()*arr.length)]:null},
   open(){
     document.getElementById('cpanel').classList.add('show');
     if(this.history.length===0)this.greet();
@@ -1833,20 +2280,24 @@ const CONS={
     if(p.classList.contains('show'))this.close();else this.open();
   },
   greet(){
-    this.appendMsg('s','컨설턴트와 연결 중...');
+    this.appendMsg('s','농장 분석기를 준비하는 중...');
     this.ping().then(ok=>{
       this.setOnline(ok);
-      const msg=ok?'안녕하세요! 🌱 농장에 대해 궁금한 게 있으면 물어보세요. "농장 분석" 버튼으로 현재 상태를 분석해드릴 수도 있어요!':'⚠️ Ollama AI에 연결할 수 없어요 (오프라인 모드). 대신 간단한 조언을 드릴게요. CORS 설정은 _assets/CONSULTANT_README.md 참고!';
+      this.useLocal=ok;
+      const msg=ok?'안녕하세요! 🌱 농장에 대해 궁금한 게 있으면 물어보세요. "농장 분석" 버튼으로 현재 상태를 분석해드릴 수도 있어요!':'🤖 농장 분석기예요! "📊 농장 분석" 버튼을 누르면 지금 농장에 딱 맞는 조언을 해드릴게요.';
       this.appendMsg('a',msg);
       this.persist();
     });
   },
   setOnline(ok){
     this.online=ok;
-    document.getElementById('cstatus').classList.toggle('on',ok);
-    document.getElementById('cbtn').classList.toggle('live',ok);
+    const canUse=ok&&(location.protocol==='http:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
+    const cs=document.getElementById('cstatus');if(cs)cs.classList.toggle('on',canUse);
+    const cb=document.getElementById('cbtn');if(cb)cb.classList.toggle('live',canUse);
   },
   async ping(){
+    // HTTPS 배포에서는 mixed-content 차단을 피하려 ping을 건너뜀 (콘솔 오류 방지)
+    if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')return false;
     try{
       const r=await fetch('http://127.0.0.1:11434/api/tags',{method:'GET'});
       return r.ok;
@@ -1873,31 +2324,81 @@ const CONS={
   },
   buildState(){
     const animalCount={};
-    G.animals.forEach(a=>{animalCount[a.type]=(animalCount[a.type]||0)+1});
+    let totalFeedCost=0,productsReady=0;
+    G.animals.forEach(a=>{
+      animalCount[a.type]=(animalCount[a.type]||0)+1;
+      const ad=ANIMALS[a.type];
+      if(ad)totalFeedCost+=ad.feedCost||0;
+      const cell=G.grid[a.gy]?.[a.gx];
+      if(cell)productsReady+=(cell.productCount||0);
+    });
     const cropCount={};
-    G.crops.forEach(c=>{cropCount[c.type]=(cropCount[c.type]||0)+1});
+    let cropsHarvestable=0,wrongSeasonCount=0;
+    const curSeason=SEASONS[G.season];
+    G.crops.forEach(c=>{
+      cropCount[c.key]=(cropCount[c.key]||0)+1; // 작물은 .key 사용
+      if(c.stage>=3)cropsHarvestable++;
+      const cd=CROPS[c.key];
+      if(cd&&cd.season!==curSeason&&!G.hasGreenhouse)wrongSeasonCount++;
+    });
+    const hasBuilding={};
+    G.buildings.forEach(b=>{hasBuilding[b.key]=true}); // 건물도 .key 사용
+    const feedDaysLeft=totalFeedCost>0?Math.floor(G.feedStock/totalFeedCost):999;
     return {
-      money:G.money,
-      day:G.day,
-      season:SEASON_KR[G.season],
-      year:G.year,
-      weather:WEATHER_ICONS[G.weather],
-      animalsCount:G.animals.length,
-      animalsByType:animalCount,
-      cropsCount:G.crops.length,
-      cropsByType:cropCount,
-      buildingsCount:G.buildings.length,
-      feedStock:G.feedStock,
-      totalHarvest:G.totalHarvest,
-      totalSales:G.totalSales
+      money:G.money,day:G.day,seasonKr:SEASON_KR[G.season],curSeason:curSeason,weather:G.weather,
+      animalsCount:G.animals.length,animalTypes:Object.keys(animalCount).length,
+      guardCount:G.guardCount,pestCount:G.pestCount,speedCount:G.speedCount,
+      feedStock:G.feedStock,feedCapacity:G.feedCapacity,feedDaysLeft:feedDaysLeft,
+      cropsCount:G.crops.length,cropsHarvestable:cropsHarvestable,wrongSeasonCount:wrongSeasonCount,
+      productsReady:productsReady,hasBuilding:hasBuilding,
+      level:G.level,fame:G.fame,totalSales:G.totalSales,progressLevel:this.estimateLevel()
     };
+  },
+  estimateLevel(){
+    const score=G.money/1000+G.animals.length*8+G.crops.length*4+G.buildings.length*15+G.fame/2;
+    if(score<60)return 'early';
+    if(score<250)return 'mid';
+    return 'late';
+  },
+  generateRuleAdvice(s){
+    const tips=[];
+    if(s.money<200)tips.push(this.getAdviceFromArray(this.ruleAdvice.poorMoney));
+    if(s.feedDaysLeft<3&&s.animalsCount>0)tips.push(this.getAdviceFromArray(this.ruleAdvice.poorFeed));
+    else if(s.feedDaysLeft>15&&s.animalsCount>0)tips.push(this.getAdviceFromArray(this.ruleAdvice.feedOk));
+    if(s.animalsCount===0)tips.push(this.getAdviceFromArray(this.ruleAdvice.noAnimals));
+    else if(s.animalsCount<4)tips.push(this.getAdviceFromArray(this.ruleAdvice.fewAnimals));
+    if(s.animalTypes>=5)tips.push(this.getAdviceFromArray(this.ruleAdvice.animalDiverse));
+    if(s.productsReady>=5)tips.push(this.getAdviceFromArray(this.ruleAdvice.productsReady));
+    if(s.guardCount>0||s.speedCount>0||s.pestCount>0)tips.push(this.getAdviceFromArray(this.ruleAdvice.hasRoleAnimals));
+    if(s.cropsCount===0)tips.push(this.getAdviceFromArray(this.ruleAdvice.noCrops));
+    else if(s.cropsHarvestable>0)tips.push(this.getAdviceFromArray(this.ruleAdvice.cropsReady));
+    if(s.cropsCount>0&&s.wrongSeasonCount>s.cropsCount/2)tips.push(this.getAdviceFromArray(this.ruleAdvice.wrongSeason));
+    else if(s.cropsCount>0&&s.wrongSeasonCount===0)tips.push(this.getAdviceFromArray(this.ruleAdvice.goodCropSeason));
+    if(!s.hasBuilding.greenhouse&&s.curSeason==='winter')tips.push(this.getAdviceFromArray(this.ruleAdvice.needGreenhouse));
+    if(!s.hasBuilding.market_b&&s.totalSales>15&&s.level>=4)tips.push(this.getAdviceFromArray(this.ruleAdvice.needMarket));
+    if(!s.hasBuilding.silo&&s.feedDaysLeft<6&&s.level>=2)tips.push(this.getAdviceFromArray(this.ruleAdvice.needSilo));
+    if(s.weather===1)tips.push(this.getAdviceFromArray(this.ruleAdvice.marketTiming));
+    if(s.progressLevel==='early')tips.push(this.getAdviceFromArray(this.ruleAdvice.earlyGame));
+    else if(s.progressLevel==='mid')tips.push(this.getAdviceFromArray(this.ruleAdvice.midGame));
+    else tips.push(this.getAdviceFromArray(this.ruleAdvice.lateGame));
+    // 중복 제거 + 상위 3개
+    const seen=new Set();const out=[];
+    for(const t of tips){if(t&&!seen.has(t)){seen.add(t);out.push(t);if(out.length>=3)break;}}
+    return out;
   },
   analyze(){
     const st=this.buildState();
-    const txt='[농장 분석 요청]\n현재 상태:\n'+JSON.stringify(st,null,2)+'\n\n이 농장의 강점과 개선점을 알려주세요.';
     this.appendMsg('u','📊 현재 농장 상태를 분석해주세요!');
+    const advices=this.generateRuleAdvice(st);
+    let msg=advices.join('\n');
+    if(!msg)msg='🌾 농장이 아주 잘 돌아가고 있어요! 계속 이대로 키워보세요.';
+    this.appendMsg('a',msg);
     this.persist();
-    this.askLLM(txt);
+    // 로컬 Ollama가 있으면 심층 분석도 추가
+    if(this.useLocal&&this.online){
+      const txt='[농장 심층 분석]\n현재 상태:\n'+JSON.stringify(st,null,2)+'\n\n이 농장의 강점과 개선점을 깊이 있게 분석해주세요.';
+      this.askLLM(txt);
+    }
   },
   send(){
     if(this.pending)return;
@@ -1911,6 +2412,7 @@ const CONS={
   },
   async askLLM(userText){
     if(this.pending)return;
+    if(!this.useLocal){this.appendMsg('a',this.randAdvice());this.persist();return;}
     this.pending=true;
     document.getElementById('csend').disabled=true;
     const stEl=this.appendStream('a');
@@ -1952,7 +2454,8 @@ const CONS={
       this.history[this.history.length-1].text=stEl.textContent;
     }catch(e){
       this.setOnline(false);
-      stEl.textContent='⚠️ AI 연결 실패. 간단 조언: '+this.randAdvice();
+      this.useLocal=false;
+      stEl.textContent='💡 조언: '+this.randAdvice();
       this.history[this.history.length-1].text=stEl.textContent;
     }finally{
       this.pending=false;
@@ -1996,7 +2499,7 @@ const CONS={
   const inp=document.getElementById('cin');
   if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();CONS.send()}});
   CONS.restore();
-  CONS.ping().then(ok=>CONS.setOnline(ok));
+  CONS.ping().then(ok=>{CONS.setOnline(ok);CONS.useLocal=ok;});
 })();
 </script>
 <script>

@@ -3,11 +3,13 @@
 # ============================================================
 
 # ── 자산 빌드 산출물 ──────────────────────────────────────────
-_assets/sprites/*.png
-_assets/sprites/**/*.png
+# 완성 스프라이트 PNG(animals/crops/buildings 28종)는 배포에 포함 — README "픽셀아트 28종"과 일치.
+# 중간 산출물 폴더만 제외한다.
 _assets/blender_sprites/
 _assets/videos/
 _assets/blender_render.log
+_assets/sprites/_placeholder/
+_assets/sprites/_temp/
 
 # 입력 자산은 추적해도 무방하나 큰 BGM/PNG는 제외
 _assets/intro_bgm.mp3
