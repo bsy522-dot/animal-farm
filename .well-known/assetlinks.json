@@ -5,7 +5,7 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.bsy522.animalfarm",
+      "package_name": "io.github.bsy522_dot.animalfarm",
       "sha256_cert_fingerprints": [
         "A1:AE:B7:C0:1B:55:DE:E5:65:E7:52:32:63:54:29:D4:02:D6:D1:2D:2C:EB:22:1A:C5:44:94:4A:80:90:D2:F6"
       ]
