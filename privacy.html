@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동물농장 타이쿤 개인정보처리방침</title>
+<style>
+  :root { --ink:#1a2b17; --muted:#5b6b56; --line:#dfe8db; --brand:#2d5a1e; --bg:#f7faf5; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:"Malgun Gothic","맑은 고딕",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+         line-height:1.75; }
+  .wrap { max-width:760px; margin:0 auto; padding:32px 20px 72px; }
+  header { border-bottom:3px solid var(--brand); padding-bottom:18px; margin-bottom:28px; }
+  h1 { font-size:1.6rem; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:.92rem; }
+  h2 { font-size:1.12rem; margin:32px 0 10px; color:var(--brand); }
+  p, li { font-size:.97rem; }
+  ul { padding-left:20px; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:.92rem; }
+  th, td { border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top; }
+  th { background:#eef5e8; font-weight:700; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  code { background:#eef5e8; padding:1px 6px; border-radius:4px; font-size:.9em; }
+  footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--line);
+           color:var(--muted); font-size:.88rem; }
+  @media (max-width:520px){ table, thead, tbody, th, td, tr { display:block; }
+    thead { display:none; } td { border-top:none; } tr { margin-bottom:12px; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    td::before { content:attr(data-l); display:block; font-weight:700; color:var(--brand); font-size:.82rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>동물농장 타이쿤 개인정보처리방침</h1>
+  <div class="sub">시행일: 2026년 8월 14일 · 앱: 동물농장 타이쿤 (Animal Farm Tycoon)</div>
+</header>
+
+<p>동물농장 타이쿤(이하 &ldquo;앱&rdquo;)은 이용자의 개인정보를 소중히 여기며, 아래와 같이 처리방침을 안내합니다.
+본 앱은 <strong>회원가입이 없고, 자체 서버를 운영하지 않습니다.</strong>
+농장 진행 상황(골드·동물·작물·건물·업적 등)은 원칙적으로 <strong>이용자 기기 안에만</strong> 저장됩니다.</p>
+
+<h2>1. 수집하는 정보와 이용 목적</h2>
+<table>
+  <thead><tr><th>항목</th><th>수집 방식</th><th>이용 목적</th><th>보관 위치</th></tr></thead>
+  <tbody>
+    <tr>
+      <td data-l="항목">농장 진행 데이터(골드·동물·작물·건물·업적·설정)</td>
+      <td data-l="수집 방식">게임 플레이 중 앱이 자동 생성</td>
+      <td data-l="이용 목적">저장/이어하기, 오프라인 수익 계산</td>
+      <td data-l="보관 위치">기기 내 저장소(localStorage)에만 저장, 서버 전송 없음</td>
+    </tr>
+    <tr>
+      <td data-l="항목">튜토리얼 완료 여부, AI 컨설턴트 대화 기록</td>
+      <td data-l="수집 방식">게임 플레이 중 앱이 자동 생성(선택 기능)</td>
+      <td data-l="이용 목적">첫 방문 안내 생략, 대화 이어보기</td>
+      <td data-l="보관 위치">기기 내 저장소(localStorage)에만 저장</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box">
+  <strong>수집하지 않는 정보</strong>
+  <ul>
+    <li>이름, 이메일, 전화번호, 생년월일 등 신원 정보(회원가입 자체가 없음)</li>
+    <li>연락처(주소록), 사진, 카메라, 마이크, 통화기록, 위치정보</li>
+    <li>광고 식별자, 결제 정보(앱 내 결제 없음)</li>
+  </ul>
+</div>
+
+<h2>2. 제3자 서비스로의 정보 전송</h2>
+<p>앱의 일부 선택 기능은 아래 외부 서비스를 호출하며, 그 과정에서 해당 항목이 전송될 수 있습니다.
+기본 플레이(동물 키우기·작물 재배·시장 거래·건물 짓기)는 이 기능들을 켜지 않아도 전부 동작합니다.</p>
+<table>
+  <thead><tr><th>서비스</th><th>전송 항목</th><th>목적</th></tr></thead>
+  <tbody>
+    <tr><td data-l="서비스">PeerJS 공개 시그널링 서버(<code>peerjs.com</code>)</td>
+        <td data-l="전송 항목">임시 연결 식별자, WebRTC 연결에 필요한 네트워크 정보(IP 주소 포함)</td>
+        <td data-l="목적">&lsquo;친구 초대&rsquo; 기능으로 다른 이용자의 농장을 방문하는 P2P(단말기 간 직접) 연결 수립. 이용자가 친구 코드를 공유하고 접속을 시도할 때만 연결되며, 앱을 그냥 플레이하는 것만으로는 사용되지 않습니다. 연결이 성립되면 이후 데이터는 서버를 거치지 않고 두 기기 사이에서 직접 오갑니다.</td></tr>
+    <tr><td data-l="서비스">unpkg CDN(<code>unpkg.com</code>)</td>
+        <td data-l="전송 항목">IP 주소</td>
+        <td data-l="목적">멀티플레이 라이브러리(PeerJS) 스크립트 파일 내려받기</td></tr>
+  </tbody>
+</table>
+
+<div class="box">
+  <strong>AI 농장 컨설턴트에 관한 안내</strong>
+  <p style="margin:0">앱에는 로컬 PC에서 실행 중인 Ollama(AI 모델 서버)와 대화하는 실험적 기능이 포함되어 있으나,
+  이 기능은 <code>http://127.0.0.1</code>(같은 기기의 로컬 서버) 환경에서만 동작하도록 코드에서 명시적으로 제한되어 있습니다.
+  Play 스토어로 배포되는 앱은 HTTPS로 게임을 불러오므로 이 조건을 충족하지 않아,
+  실제 서비스 중인 앱에서는 AI 컨설턴트가 로컬/외부 어떤 서버에도 연결을 시도하지 않고
+  미리 준비된 조언 문구로만 동작합니다. 즉, 이 기능으로 인해 실제로 전송되는 개인정보는 없습니다.</p>
+</div>
+
+<p>앱에는 광고 SDK, 분석(Analytics) SDK가 포함되어 있지 않습니다.</p>
+
+<h2>3. 보유 및 파기</h2>
+<p>모든 진행 데이터는 이용자 기기의 브라우저 저장소(localStorage)에만 있으며,
+보관 기간을 따로 두지 않고 <strong>이용자가 지울 때까지</strong> 기기에 남습니다.
+운영자는 이 데이터에 접근할 수 없습니다.</p>
+<p>언제든지 아래 방법으로 전부 삭제할 수 있습니다.</p>
+<ul>
+  <li><strong>안드로이드 앱으로 이용 중인 경우</strong> — 설정 &gt; 앱 &gt; 동물농장 타이쿤 &gt; 저장공간 &gt; 데이터 삭제</li>
+  <li><strong>앱 내에서</strong> — 우측 상단 메뉴의 &lsquo;사이트 설정&rsquo;에서 사이트 데이터 삭제</li>
+  <li><strong>웹브라우저로 이용 중인 경우</strong> — 브라우저의 인터넷 사용 기록/사이트 데이터 삭제</li>
+</ul>
+<p>참고로 안드로이드 앱을 삭제하더라도 브라우저에 저장된 사이트 데이터는 남을 수 있으므로,
+완전히 지우려면 위 방법을 함께 이용해 주세요.</p>
+
+<h2>4. 이용자의 권리</h2>
+<ul>
+  <li>모든 진행 데이터가 기기에만 저장되므로 열람·정정·삭제를 이용자가 직접 수행합니다.</li>
+  <li>&lsquo;친구 초대&rsquo; P2P 기능은 선택 사항이며, 사용하지 않으면 어떤 외부 서버에도 연결되지 않습니다.</li>
+</ul>
+
+<h2>5. 아동의 개인정보</h2>
+<p>본 앱은 온 가족이 함께 즐길 수 있는 농장 시뮬레이션 게임이며, 만 8세 이상을 권장합니다.
+회원가입 및 개인 식별정보 수집 자체가 없으므로 아동의 개인정보를 별도로 수집하지 않습니다.</p>
+
+<h2>6. 보안</h2>
+<p>앱은 HTTPS로 제공됩니다. 자체 서버와 계정 체계가 없으므로 서버 측 개인정보 유출 위험이 존재하지 않습니다.</p>
+
+<h2>7. 처리방침 변경</h2>
+<p>본 방침이 변경되는 경우 본 페이지에 변경 내용과 시행일을 게시합니다.</p>
+
+<h2>8. 문의처</h2>
+<p>개인정보 관련 문의: <strong>bsy522@gmail.com</strong></p>
+
+<footer>
+  동물농장 타이쿤 · 최종 수정일 2026년 8월 14일<br>
+  본 문서는 앱 버전 1(versionCode) 기준으로 작성되었습니다.
+</footer>
+
+</div>
+</body>
+</html>

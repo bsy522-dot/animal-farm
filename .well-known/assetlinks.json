@@ -7,7 +7,7 @@
       "namespace": "android_app",
       "package_name": "com.bsy522.animalfarm",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_YOUR_KEYSTORE_SHA256_FINGERPRINT_AFTER_RUNNING__keytool_-list_-v_-keystore_android.keystore_-alias_android__SEE_twa_BUILD_TWA.md_STEP_4"
+        "A1:AE:B7:C0:1B:55:DE:E5:65:E7:52:32:63:54:29:D4:02:D6:D1:2D:2C:EB:22:1A:C5:44:94:4A:80:90:D2:F6"
       ]
     }
   }

@@ -55,3 +55,24 @@ desktop.ini
 .env
 .env.local
 *.secret
+
+# ── TWA(Android) 빌드 산출물 — twa-manifest.json / BUILD_TWA.md만 추적 ─
+twa/app/
+twa/build/
+twa/gradle/
+twa/.gradle/
+twa/gradlew
+twa/gradlew.bat
+twa/build.gradle
+twa/settings.gradle
+twa/manifest-checksum.txt
+twa/store_icon.png
+twa/*.keystore
+twa/*.jks
+twa/app-release*.apk
+twa/app-release*.apk.idsig
+twa/app-release*.aab
+twa/hs_err_pid*.log
+
+# ── 출시 패키지(서명키·AAB/APK 등 민감/대용량) ────────────────
+_출시패키지/

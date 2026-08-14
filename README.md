@@ -36,4 +36,4 @@ build_assets.bat          # 모든 자산 1클릭 생성
 
 ## 📜 라이선스
 
-개인 학습/교육용.
+© 2026 PRIME Holdings. All rights reserved.
