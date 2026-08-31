@@ -15,30 +15,57 @@
 <link rel="icon" type="image/png" sizes="512x512" href="_assets/icons/icon-512.png">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="window.__PEERJS_FAIL=true"></script>
 <style>
+/* ===== Design tokens — Juicy Mobile (밝고 통통한 캐주얼 게임) ===== */
+:root{
+  --surface:#f7efda;--surface-alt:#eaf6e6;--card:#ffffff;
+  --primary:#52a043;--primary-d:#3c7a32;--lime:#7ed957;
+  --accent:#ffc233;--accent-d:#f0a500;--gold:#ffd54a;
+  --warn:#ff7a45;--danger:#e8533a;--positive:#52c41a;
+  --ink:#2d4a22;--ink-soft:#5a6b4e;--on-dark:#ffffff;
+  --hud-bg:rgba(28,46,22,.82);--hud-chip:rgba(255,255,255,.18);--hud-chip-bd:rgba(255,255,255,.34);
+  --radius:14px;--radius-sm:10px;--radius-lg:20px;
+  --shadow:0 4px 14px rgba(0,0,0,.25);--shadow-soft:0 2px 8px rgba(0,0,0,.18);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+  --navh:calc(112px + var(--safe-b)); /* 2행 하단바 높이(플로팅 버튼 기준점) */
+}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#2d5a1e;font-family:'Segoe UI',sans-serif;overflow:hidden;touch-action:none;user-select:none}
+body{background:#bfe3a0;font-family:'Segoe UI',-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
 canvas{display:block;margin:0 auto}
-#ui{position:absolute;top:0;left:0;width:100%;pointer-events:none}
-#topbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;pointer-events:auto}
-#topbar>div{display:flex;align-items:center;gap:6px}
-.tb{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer;pointer-events:auto}
-.tb:active{background:rgba(255,255,255,.3)}
-#bottombar{position:absolute;bottom:0;left:0;width:100%;display:flex;justify-content:center;gap:6px;padding:8px;background:rgba(0,0,0,.5);pointer-events:auto;flex-wrap:wrap}
-.bb{background:#4a7c3f;border:2px solid #6aad55;color:#fff;border-radius:10px;padding:6px 12px;font-size:12px;cursor:pointer;min-width:55px;text-align:center}
-.bb:active{background:#6aad55}
-.bb.sel{background:#e8a735;border-color:#ffd700}
-#modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:100;justify-content:center;align-items:center;pointer-events:auto}
+/* #ui: 화면 전체를 덮는 컬럼 — 상단/하단바가 진짜 위·아래에 고정됨(이전: height 없어 bottombar가 상단에 뜨던 버그) */
+#ui{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#topbar{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:calc(5px + var(--safe-t)) calc(8px + var(--safe-r)) 5px calc(8px + var(--safe-l));background:var(--hud-bg);color:var(--on-dark);font-size:12px;pointer-events:auto;flex-wrap:nowrap;backdrop-filter:blur(2px)}
+#topbar>div{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
+#topbar .grp-c{flex-shrink:1;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:3px;background:var(--hud-chip);border:1px solid var(--hud-chip-bd);border-radius:12px;padding:3px 8px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
+.chip:empty{display:none}
+#topbar .grp-l{flex:0 1 auto}#topbar .grp-c{flex:0 1 auto;justify-content:center}#topbar .grp-r{flex:0 0 auto}
+.tb{background:var(--hud-chip);border:1px solid var(--hud-chip-bd);color:var(--on-dark);border-radius:12px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;pointer-events:auto;white-space:nowrap}
+.tb:active{background:rgba(255,255,255,.32)}
+/* 하단 네비: 2행×5열 grid — 우연한 wrap 없이 항상 10개 정렬, 화면 하단 고정 */
+#bottombar{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:9px calc(9px + var(--safe-r)) calc(9px + var(--safe-b)) calc(9px + var(--safe-l));background:var(--hud-bg);border-top:2px solid rgba(255,255,255,.14);pointer-events:auto;backdrop-filter:blur(2px)}
+.bb{background:var(--primary);border:2px solid var(--lime);color:var(--on-dark);border-radius:var(--radius-sm);padding:7px 4px;font-size:11px;font-weight:600;cursor:pointer;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-soft);transition:transform .05s}
+.bb:active{transform:scale(.94);background:var(--primary-d)}
+.bb.sel{background:var(--gold);border-color:var(--accent-d);color:var(--ink);box-shadow:0 0 0 2px rgba(255,213,74,.5),var(--shadow-soft)}
+#modal{display:none;position:fixed;inset:0;width:100%;height:100%;background:rgba(20,30,15,.66);z-index:1000;justify-content:center;align-items:center;pointer-events:auto;padding:14px;overflow:hidden}
 #modal.show{display:flex}
-#mpanel{background:#f5edd6;border-radius:16px;padding:20px;max-width:380px;width:90%;max-height:80vh;overflow-y:auto;color:#333;position:relative}
-#mpanel h2{color:#2d5a1e;margin-bottom:10px;font-size:18px}
-#mpanel .close{position:absolute;top:8px;right:12px;font-size:22px;cursor:pointer;color:#888}
+#mpanel{background:var(--surface);border-radius:var(--radius-lg);padding:18px 16px;width:min(360px,calc(100vw - 28px));max-width:100%;max-height:84vh;overflow-y:auto;overflow-x:hidden;color:var(--ink);position:relative;box-shadow:0 10px 40px rgba(0,0,0,.4);-webkit-overflow-scrolling:touch}
+#mpanel *{max-width:100%}
+#mpanel button{width:100%;border:none;border-radius:var(--radius-sm);padding:12px;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;background:var(--primary);color:#fff;min-height:46px;box-shadow:none;transition:transform .05s}
+#mpanel button:active{transform:scale(.98)}
+#mpanel .item-card{width:auto}#mpanel .item-card button{margin-top:4px;padding:6px}
+#mpanel h2{color:var(--ink);margin-bottom:10px;font-size:19px;padding-right:40px}
+#mpanel h3{color:var(--primary-d);font-size:15px;margin:10px 0 4px}
+#mpanel p{font-size:13px;line-height:1.5}
+#mpanel .close{position:absolute;top:10px;right:10px;font-size:22px;cursor:pointer;color:#888}
 .item-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.item-card{background:#fff;border:2px solid #ccc;border-radius:10px;padding:8px;text-align:center;cursor:pointer;font-size:11px}
-.item-card:active{border-color:#e8a735}
-.item-card .icon{font-size:28px}
-.item-card .price{color:#d4760a;font-weight:bold}
-.fact-box{background:#e8f5e9;border-left:4px solid #4caf50;padding:8px;margin:8px 0;font-size:12px;border-radius:4px}
-.eco-box{background:#fff3e0;border-left:4px solid #ff9800;padding:8px;margin:8px 0;font-size:12px;border-radius:4px}
+.item-card{background:var(--card);border:2px solid #e6dcc0;border-radius:var(--radius-sm);padding:9px 6px;text-align:center;cursor:pointer;font-size:11px;min-width:0;box-shadow:var(--shadow-soft);transition:transform .05s}
+.item-card:active{border-color:var(--accent);transform:scale(.95)}
+.item-card>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-card .icon{font-size:28px;white-space:normal}
+.item-card .price{color:var(--accent-d);font-weight:700}
+.fact-box{background:var(--surface-alt);border-left:4px solid var(--primary);padding:9px;margin:8px 0;font-size:12px;line-height:1.5;border-radius:6px}
+.eco-box{background:#fff3e0;border-left:4px solid var(--accent);padding:9px;margin:8px 0;font-size:12px;line-height:1.5;border-radius:6px}
 .mp-code{background:#fff;border:2px dashed #4a7c3f;border-radius:10px;padding:12px;margin:8px 0;text-align:center;font-family:monospace;font-size:18px;font-weight:bold;color:#2d5a1e;letter-spacing:2px}
 .mp-input{width:100%;padding:10px;border:2px solid #ccc;border-radius:8px;font-size:14px;font-family:monospace;text-transform:uppercase;text-align:center;letter-spacing:1px;margin:6px 0}
 .mp-btn{background:#4a7c3f;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;width:100%;margin:4px 0}
@@ -46,10 +73,10 @@ canvas{display:block;margin:0 auto}
 .mp-btn.gift{background:#e8a735;color:#fff}
 .mp-btn.danger{background:#c0392b}
 .mp-status{font-size:12px;color:#666;margin:6px 0;text-align:center}
-#visitBanner{display:none;position:absolute;top:42px;left:0;width:100%;background:rgba(232,167,53,.95);color:#333;padding:6px 10px;font-size:12px;text-align:center;z-index:50;pointer-events:auto}
+#visitBanner{display:none;position:fixed;top:calc(46px + var(--safe-t));left:50%;transform:translateX(-50%);width:auto;max-width:94vw;background:rgba(232,167,53,.97);color:#333;padding:7px 14px;font-size:12px;text-align:center;z-index:300;pointer-events:auto;border-radius:0 0 14px 14px;box-shadow:var(--shadow-soft)}
 #visitBanner.show{display:block}
 #visitBanner button{background:#c0392b;color:#fff;border:none;border-radius:8px;padding:3px 10px;margin-left:8px;font-size:11px;cursor:pointer}
-#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;z-index:200;display:none;white-space:nowrap}
+#toast{position:fixed;top:calc(54px + var(--safe-t));left:50%;transform:translateX(-50%);background:rgba(28,46,22,.95);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:1200;display:none;white-space:nowrap;max-width:92vw;box-shadow:var(--shadow)}
 #achieve{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#ffd700,#ffaa00);color:#333;padding:16px 28px;border-radius:16px;font-size:16px;font-weight:bold;z-index:200;display:none;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 #minigame{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);z-index:150;justify-content:center;align-items:center;flex-direction:column}
 #minigame.show{display:flex}
@@ -57,8 +84,8 @@ canvas{display:block;margin:0 auto}
 #mginfo{color:#fff;font-size:14px;margin:8px}
 #mgclose{position:fixed;top:10px;right:14px;color:#fff;font-size:28px;cursor:pointer;z-index:160}
 /* AI Consultant chat panel */
-#cbtn{position:fixed;right:10px;bottom:64px;width:48px;height:48px;border-radius:50%;background:#4a7c3f;color:#fff;border:2px solid #6aad55;font-size:22px;cursor:pointer;z-index:120;box-shadow:0 3px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;pointer-events:auto}
-#cbtn:active{background:#6aad55}
+#cbtn{position:fixed;right:calc(10px + var(--safe-r));bottom:calc(var(--navh) + 12px);width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;border:3px solid var(--lime);font-size:22px;cursor:pointer;z-index:120;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#cbtn:active{background:var(--primary-d)}
 #cbtn .cdotbtn{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#888}
 #cbtn.live .cdotbtn{background:#7cd66e;box-shadow:0 0 5px #7cd66e}
 #cpanel{position:fixed;top:0;right:-340px;width:300px;max-width:92vw;height:100%;background:#f5edd6;color:#333;z-index:140;display:flex;flex-direction:column;box-shadow:-4px 0 20px rgba(0,0,0,.4);transition:right .3s ease;pointer-events:auto;font-family:inherit}
@@ -82,15 +109,14 @@ canvas{display:block;margin:0 auto}
 #csend{background:#4a7c3f;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
 #csend:active{background:#6aad55}
 #csend:disabled{background:#888;cursor:wait}
-@media(max-width:480px){#cpanel{width:88vw}#cbtn{width:44px;height:44px;font-size:20px;bottom:60px}}
-/* Zoom controls (right-bottom, above #cbtn) */
-#zoomCtl{position:fixed;right:10px;bottom:120px;display:flex;flex-direction:column;gap:6px;z-index:115;pointer-events:auto}
+@media(max-width:480px){#cpanel{width:88vw}}
+/* Zoom controls (right-bottom, above #cbtn) — navh 기준으로 하단바 위에 정확히 부유 */
+#zoomCtl{position:fixed;right:calc(10px + var(--safe-r));bottom:calc(var(--navh) + 70px);display:flex;flex-direction:column;gap:6px;z-index:115;pointer-events:auto}
 #zoomCtl button{width:42px;height:42px;border-radius:50%;background:rgba(74,124,63,.92);color:#fff;border:2px solid #6aad55;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 #zoomCtl button:active{background:#6aad55}
 #zoomCtl .zlabel{background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:2px 0;font-size:11px;text-align:center;border:1px solid rgba(255,255,255,.25)}
-@media(max-width:480px){#zoomCtl{bottom:114px}#zoomCtl button{width:38px;height:38px;font-size:18px}}
 /* Splash screen */
-#splash{position:fixed;inset:0;background:linear-gradient(135deg,#4a7c3f,#2d5a1e);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;transition:opacity .55s ease;font-family:'Segoe UI',sans-serif}
+#splash{position:fixed;inset:0;background:linear-gradient(160deg,#7ed957,#52a043 55%,#3c7a32);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;transition:opacity .55s ease;font-family:'Segoe UI',sans-serif}
 #splash.hide{opacity:0;pointer-events:none}
 #splash .sLogo{font-size:88px;line-height:1;margin-bottom:12px;animation:sBounce 1.6s ease-in-out infinite}
 #splash .sTitle{font-size:28px;font-weight:bold;letter-spacing:2px;text-shadow:2px 2px 0 rgba(0,0,0,.35);margin-bottom:6px}
@@ -118,9 +144,8 @@ canvas{display:block;margin:0 auto}
 #tutBubble::before{content:'';position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:12px solid #e8a735;display:none}
 #tutBubble.bottom::before{display:block}
 #tutBubble.top::before{top:auto;bottom:-12px;border-bottom:none;border-top:12px solid #e8a735;display:block}
-#tutHelp{position:fixed;left:10px;bottom:64px;width:42px;height:42px;border-radius:50%;background:rgba(74,124,63,.9);color:#fff;border:2px solid #6aad55;font-size:18px;cursor:pointer;z-index:120;box-shadow:0 3px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;pointer-events:auto;font-weight:bold}
-#tutHelp:active{background:#6aad55}
-@media(max-width:480px){#tutHelp{width:38px;height:38px;font-size:16px;bottom:60px}}
+#tutHelp{position:fixed;left:calc(10px + var(--safe-l));bottom:calc(var(--navh) + 12px);width:46px;height:46px;border-radius:50%;background:rgba(74,124,63,.92);color:#fff;border:3px solid var(--lime);font-size:20px;cursor:pointer;z-index:120;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;pointer-events:auto;font-weight:bold}
+#tutHelp:active{background:var(--primary-d)}
 /* Bigger close button */
 #mpanel .close{width:36px;height:36px;border-radius:50%;background:#eee;color:#666;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;line-height:1;border:2px solid #ccc;top:10px;right:10px}
 #mpanel .close:active{background:#ddd;color:#333}
@@ -141,9 +166,9 @@ canvas{display:block;margin:0 auto}
 <canvas id="c"></canvas>
 <div id="ui">
 <div id="topbar">
-<div><span id="season">봄</span> <span id="day">1일차</span> <span id="seasonProg" style="font-size:10px;opacity:.7">1/7</span> <span id="weather">☀️</span></div>
-<div><span id="money">💰 1000</span> <span id="feedBar" style="font-size:11px;cursor:pointer">🌾 100/200</span> <span id="roleStatus" style="font-size:11px;opacity:.85"></span></div>
-<div><span id="time">06:00</span> <button class="tb" onclick="G.toggleSpeed()">⏩ <span id="speedLabel">1배</span></button></div>
+<div class="grp-l"><span class="chip"><span id="season">봄</span> <span id="day">1일차</span> <span id="seasonProg" style="opacity:.8">1/7</span></span> <span class="chip" id="weather">☀️</span></div>
+<div class="grp-c"><span class="chip" id="money">💰 1000</span> <span class="chip" id="feedBar" style="cursor:pointer">🌾 100/200</span> <span class="chip" id="roleStatus" style="opacity:.9"></span></div>
+<div class="grp-r"><span class="chip" id="time">06:00</span> <button class="tb" onclick="G.toggleSpeed()">⏩<span id="speedLabel">1배</span></button></div>
 </div>
 <div id="bottombar">
 <button class="bb sel" data-tool="select" onclick="G.setTool('select')">👆선택</button>
@@ -186,7 +211,16 @@ const C=document.getElementById('c'),X=C.getContext('2d');
 const MC=document.getElementById('mgcanvas'),MX=MC.getContext('2d');
 let W,H;
 function resize(){W=innerWidth;H=innerHeight;C.width=W;C.height=H;MC.width=Math.min(W-40,360);MC.height=Math.min(H-120,400)}
-resize();addEventListener('resize',resize);
+// 16x16 농장 중심(7.5,7.5)을 상단바·하단바를 뺀 가시영역 중앙에 오게 카메라 보정.
+// isoX center = (0)*16 + W/2 + camX → camX=0이 이미 가로 중앙. isoY center = 200 + camY.
+function centerCamera(){
+  const TOPH=46, NAVH=112;            // 상단바/하단바 대략 높이(px)
+  const bandMid=TOPH+(H-TOPH-NAVH)/2; // 가시 캔버스 영역의 세로 중앙
+  G.camX=0;
+  G.camY=Math.round(bandMid-200);     // 농장 중심 isoY(=200)를 bandMid로
+}
+resize();
+addEventListener('resize',()=>{resize();/* 사용자가 직접 팬/줌 안 했으면 재중심 */ if(!G._userMoved)centerCamera();});
 
 // Data
 const ANIMALS={
@@ -791,7 +825,7 @@ X.fillStyle=`rgba(40,20,60,${(G.hour-18)*0.1})`;X.fillRect(0,0,W,H);
 function render(){
 X.clearRect(0,0,W,H);
 // sky gradient (drawn full-screen, NOT zoomed)
-const skyColors=[['#87ceeb','#4a90d9'],['#ffcc02','#ff8c00'],['#d4740f','#8b4513'],['#b0c4de','#778899']];
+const skyColors=[['#aee3ff','#cdeeb0'],['#ffe08a','#bfe98a'],['#ffd9a0','#e8c98a'],['#dcefff','#cfe6cf']];
 const sc=skyColors[G.season];
 const grad=X.createLinearGradient(0,0,0,H);
 grad.addColorStop(0,sc[0]);grad.addColorStop(1,sc[1]);
@@ -1636,7 +1670,7 @@ function onMove(sx,sy){
 if(_pinchActive)return;
 if(!G.dragStart)return;
 const dx=sx-G.dragStart.x,dy=sy-G.dragStart.y;
-if(Math.abs(dx)>5||Math.abs(dy)>5)G.isDrag=true;
+if(Math.abs(dx)>5||Math.abs(dy)>5){G.isDrag=true;G._userMoved=true;}
 if(G.isDrag){G.camX=G.dragStart.cx+dx;G.camY=G.dragStart.cy+dy}
 }
 function onUp(sx,sy){
@@ -2173,6 +2207,8 @@ G.buildings.push({key:'barn',gx:7,gy:7});
 G.grid[8][8]={type:'animal',key:'chicken',hasProduct:false,productCount:0};
 G.animals.push({type:'chicken',gx:8,gy:8,age:0,prodTimer:0,productCount:0,retired:false});
 }
+// 카메라 중심 보정: 신규 게임이거나, 저장된 카메라가 기본값(0,0=구버전/미중심)이면 농장 중앙으로.
+if(!loaded||((G.camX||0)===0&&(G.camY||0)===0)){centerCamera();}else{G._userMoved=true;}
 _splashProgress(65);
 AU.init();
 AU.ambient();
