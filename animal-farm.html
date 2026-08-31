@@ -27,24 +27,29 @@
   --shadow:0 4px 14px rgba(0,0,0,.25);--shadow-soft:0 2px 8px rgba(0,0,0,.18);
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
   --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+  /* --navh/--toph 는 로드 후 syncBars()가 실제 측정값으로 덮어쓴다.
+     아래 값은 첫 페인트용 기본값 (글자확대 시 실제 높이가 커지므로 고정값이면 줌컨트롤이 하단바를 덮음) */
   --navh:calc(112px + var(--safe-b)); /* 2행 하단바 높이(플로팅 버튼 기준점) */
+  --toph:calc(37px + var(--safe-t)); /* 상단바 높이(배너·토스트 기준점) */
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#bfe3a0;font-family:'Segoe UI',-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
 canvas{display:block;margin:0 auto}
 /* #ui: 화면 전체를 덮는 컬럼 — 상단/하단바가 진짜 위·아래에 고정됨(이전: height 없어 bottombar가 상단에 뜨던 버그) */
 #ui{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
-#topbar{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:calc(5px + var(--safe-t)) calc(8px + var(--safe-r)) 5px calc(8px + var(--safe-l));background:var(--hud-bg);color:var(--on-dark);font-size:12px;pointer-events:auto;flex-wrap:nowrap;backdrop-filter:blur(2px)}
-#topbar>div{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
-#topbar .grp-c{flex-shrink:1;overflow:hidden}
-.chip{display:inline-flex;align-items:center;gap:3px;background:var(--hud-chip);border:1px solid var(--hud-chip-bd);border-radius:12px;padding:3px 8px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
+/* 글자확대(접근성 1.5배)에서 겹쳐 찍히지 않도록 nowrap→wrap. 넘치면 줄바꿈으로 흘러내린다. */
+#topbar{display:flex;justify-content:space-between;align-items:center;gap:6px;row-gap:4px;padding:calc(5px + var(--safe-t)) calc(8px + var(--safe-r)) 5px calc(8px + var(--safe-l));background:var(--hud-bg);color:var(--on-dark);font-size:12px;pointer-events:auto;flex-wrap:wrap;backdrop-filter:blur(2px);max-height:38vh;overflow-y:auto;overscroll-behavior:contain}
+#topbar>div{display:flex;align-items:center;gap:5px;row-gap:4px;flex-wrap:wrap;min-width:0;max-width:100%}
+#topbar .grp-c{flex-shrink:1}
+.chip{display:inline-flex;align-items:center;gap:3px;max-width:100%;overflow-wrap:anywhere;background:var(--hud-chip);border:1px solid var(--hud-chip-bd);border-radius:12px;padding:3px 8px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
 .chip:empty{display:none}
-#topbar .grp-l{flex:0 1 auto}#topbar .grp-c{flex:0 1 auto;justify-content:center}#topbar .grp-r{flex:0 0 auto}
+#topbar .grp-l{flex:0 1 auto}#topbar .grp-c{flex:0 1 auto;justify-content:center}#topbar .grp-r{flex:0 1 auto}
 .tb{background:var(--hud-chip);border:1px solid var(--hud-chip-bd);color:var(--on-dark);border-radius:12px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;pointer-events:auto;white-space:nowrap}
 .tb:active{background:rgba(255,255,255,.32)}
-/* 하단 네비: 2행×5열 grid — 우연한 wrap 없이 항상 10개 정렬, 화면 하단 고정 */
-#bottombar{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:9px calc(9px + var(--safe-r)) calc(9px + var(--safe-b)) calc(9px + var(--safe-l));background:var(--hud-bg);border-top:2px solid rgba(255,255,255,.14);pointer-events:auto;backdrop-filter:blur(2px)}
-.bb{background:var(--primary);border:2px solid var(--lime);color:var(--on-dark);border-radius:var(--radius-sm);padding:7px 4px;font-size:11px;font-weight:600;cursor:pointer;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-soft);transition:transform .05s}
+/* 하단 네비: 기본 2행×5열. font-size 기준 em 열폭이라 글자확대 시 열 수가 스스로 줄고(5→3→2)
+   행이 늘어난다 — 버튼이 잘리거나 "동/물"로 쪼개지지 않는다. 높이는 46vh로 상한. */
+#bottombar{width:100%;font-size:11px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5.6em,100%),1fr));gap:7px;padding:9px calc(9px + var(--safe-r)) calc(9px + var(--safe-b)) calc(9px + var(--safe-l));background:var(--hud-bg);border-top:2px solid rgba(255,255,255,.14);pointer-events:auto;backdrop-filter:blur(2px);max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
+.bb{background:var(--primary);border:2px solid var(--lime);color:var(--on-dark);border-radius:var(--radius-sm);padding:7px 4px;font-size:1em;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere;font-weight:600;cursor:pointer;text-align:center;min-height:44px;min-width:0;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-soft);transition:transform .05s}
 .bb:active{transform:scale(.94);background:var(--primary-d)}
 .bb.sel{background:var(--gold);border-color:var(--accent-d);color:var(--ink);box-shadow:0 0 0 2px rgba(255,213,74,.5),var(--shadow-soft)}
 #modal{display:none;position:fixed;inset:0;width:100%;height:100%;background:rgba(20,30,15,.66);z-index:1000;justify-content:center;align-items:center;pointer-events:auto;padding:14px;overflow:hidden}
@@ -73,10 +78,10 @@ canvas{display:block;margin:0 auto}
 .mp-btn.gift{background:#e8a735;color:#fff}
 .mp-btn.danger{background:#c0392b}
 .mp-status{font-size:12px;color:#666;margin:6px 0;text-align:center}
-#visitBanner{display:none;position:fixed;top:calc(46px + var(--safe-t));left:50%;transform:translateX(-50%);width:auto;max-width:94vw;background:rgba(232,167,53,.97);color:#333;padding:7px 14px;font-size:12px;text-align:center;z-index:300;pointer-events:auto;border-radius:0 0 14px 14px;box-shadow:var(--shadow-soft)}
+#visitBanner{display:none;position:fixed;top:var(--toph);left:50%;transform:translateX(-50%);width:auto;max-width:94vw;background:rgba(232,167,53,.97);color:#333;padding:7px 14px;font-size:12px;text-align:center;z-index:300;pointer-events:auto;border-radius:0 0 14px 14px;box-shadow:var(--shadow-soft)}
 #visitBanner.show{display:block}
 #visitBanner button{background:#c0392b;color:#fff;border:none;border-radius:8px;padding:3px 10px;margin-left:8px;font-size:11px;cursor:pointer}
-#toast{position:fixed;top:calc(54px + var(--safe-t));left:50%;transform:translateX(-50%);background:rgba(28,46,22,.95);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:1200;display:none;white-space:nowrap;max-width:92vw;box-shadow:var(--shadow)}
+#toast{position:fixed;top:calc(var(--toph) + 8px);left:50%;transform:translateX(-50%);background:rgba(28,46,22,.95);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:1200;display:none;white-space:nowrap;max-width:92vw;box-shadow:var(--shadow)}
 #achieve{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#ffd700,#ffaa00);color:#333;padding:16px 28px;border-radius:16px;font-size:16px;font-weight:bold;z-index:200;display:none;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 #minigame{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);z-index:150;justify-content:center;align-items:center;flex-direction:column}
 #minigame.show{display:flex}
@@ -88,8 +93,10 @@ canvas{display:block;margin:0 auto}
 #cbtn:active{background:var(--primary-d)}
 #cbtn .cdotbtn{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#888}
 #cbtn.live .cdotbtn{background:#7cd66e;box-shadow:0 0 5px #7cd66e}
-#cpanel{position:fixed;top:0;right:-340px;width:300px;max-width:92vw;height:100%;background:#f5edd6;color:#333;z-index:140;display:flex;flex-direction:column;box-shadow:-4px 0 20px rgba(0,0,0,.4);transition:right .3s ease;pointer-events:auto;font-family:inherit}
-#cpanel.show{right:0}
+/* 숨김 위치를 자기 너비 기준(translateX)으로 — 예전 right:-340px 는 모바일 88vw(343px)보다 작아
+   패널 오른쪽 3px가 항상 화면에 삐져나와 세로 크림색 띠로 보였다(탭도 가로챔). */
+#cpanel{position:fixed;top:0;right:0;width:300px;max-width:92vw;height:100%;background:#f5edd6;color:#333;z-index:140;display:flex;flex-direction:column;box-shadow:-4px 0 20px rgba(0,0,0,.4);transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility .3s;pointer-events:auto;font-family:inherit}
+#cpanel.show{transform:translateX(0);visibility:visible}
 #chead{background:#4a7c3f;color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:bold}
 #chead .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:6px;vertical-align:middle}
 #chead .cdot.on{background:#7cd66e;box-shadow:0 0 5px #7cd66e}
@@ -111,6 +118,7 @@ canvas{display:block;margin:0 auto}
 #csend:disabled{background:#888;cursor:wait}
 @media(max-width:480px){#cpanel{width:88vw}}
 /* Zoom controls (right-bottom, above #cbtn) — navh 기준으로 하단바 위에 정확히 부유 */
+body.tiny-band #zoomCtl{display:none}
 #zoomCtl{position:fixed;right:calc(10px + var(--safe-r));bottom:calc(var(--navh) + 70px);display:flex;flex-direction:column;gap:6px;z-index:115;pointer-events:auto}
 #zoomCtl button{width:42px;height:42px;border-radius:50%;background:rgba(74,124,63,.92);color:#fff;border:2px solid #6aad55;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 #zoomCtl button:active{background:#6aad55}
@@ -149,6 +157,18 @@ canvas{display:block;margin:0 auto}
 /* Bigger close button */
 #mpanel .close{width:36px;height:36px;border-radius:50%;background:#eee;color:#666;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;line-height:1;border:2px solid #ccc;top:10px;right:10px}
 #mpanel .close:active{background:#ddd;color:#333}
+/* 방명록(UGC) 목록 — 신고·차단 */
+.gb-sec{margin-top:14px;border-top:1px solid #ddd2a8;padding-top:10px}
+.gb-sec h3{margin:0 0 6px}
+.gb-row{background:var(--card);border:1px solid #e6dcc0;border-radius:10px;padding:8px 10px;margin:6px 0;text-align:left}
+.gb-meta{font-size:10px;color:#8a8168;font-family:monospace;margin-bottom:3px}
+.gb-text{font-size:13px;line-height:1.45;color:var(--ink);word-break:break-all;white-space:pre-wrap}
+.gb-btns{display:flex;gap:6px;margin-top:6px}
+#mpanel .gb-btns button.gb-btn{width:auto;flex:1;margin-top:0;padding:6px 8px;font-size:11px;min-height:32px;background:#8d8574}
+#mpanel .gb-btns button.gb-btn.danger{background:#c0392b}
+.gb-blocked{display:flex;align-items:center;gap:8px;font-size:12px;font-family:monospace;background:#f2e9d0;border-radius:8px;padding:6px 8px;margin:4px 0}
+#mpanel .gb-blocked button{width:auto;margin-top:0;padding:4px 10px;font-size:11px;min-height:28px;background:#7a8b6f;margin-left:auto}
+.gb-note{font-size:11px;color:#6d6553;line-height:1.5;background:#eaf6e6;border-left:3px solid var(--primary);padding:7px 9px;border-radius:6px;margin-top:8px;text-align:left}
 /* Tutorial pulse highlight */
 .tutPulse{animation:tutPulse 1.2s ease-in-out infinite;position:relative;z-index:7600}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,0,.6),0 0 0 4px #ffd700}50%{box-shadow:0 0 0 14px rgba(255,215,0,0),0 0 0 4px #ffd700}}
@@ -188,7 +208,7 @@ canvas{display:block;margin:0 auto}
 <div id="toast"></div>
 <div id="achieve"></div>
 <div id="minigame"><span id="mgclose" onclick="G.closeMini()">&times;</span><canvas id="mgcanvas"></canvas><div id="mginfo"></div></div>
-<button id="cbtn" onclick="CONS.toggle()" title="농장 컨설턴트">🤖<span class="cdotbtn"></span></button>
+<button id="cbtn" onclick="CONS.toggle()" title="농장 도우미" aria-label="농장 도우미">🌻<span class="cdotbtn"></span></button>
 <button id="tutHelp" onclick="TUT.start(true)" title="도움말 / 튜토리얼 다시보기">❓</button>
 <div id="zoomCtl">
   <button onclick="ZOOM.zoomIn()" title="확대 (+)" aria-label="zoom in">+</button>
@@ -198,13 +218,13 @@ canvas{display:block;margin:0 auto}
 </div>
 <div id="tutOv"><div id="tutMask"></div><div id="tutBubble"><div class="tutStep" id="tutStep">1 / 5</div><h3 id="tutTitle"></h3><p id="tutBody"></p><div class="tutBtns"><button class="tutNext" id="tutNext" onclick="TUT.next()">다음 ▶</button><button class="tutSkip" onclick="TUT.skip()">건너뛰기</button></div></div></div>
 <div id="cpanel">
-<div id="chead"><div><span class="cdot" id="cstatus"></span>🤖 농장 컨설턴트</div><button id="cclose" onclick="CONS.close()">&times;</button></div>
+<div id="chead"><div><span class="cdot" id="cstatus"></span>🌻 농장 도우미</div><button id="cclose" onclick="CONS.close()">&times;</button></div>
 <div id="clog"></div>
 <div id="ctools">
 <button class="cbtn-tool" onclick="CONS.analyze()">📊 농장 분석</button>
 <button class="cbtn-tool alt" onclick="CONS.clear()">🗑️ 비우기</button>
 </div>
-<div id="cinrow"><input id="cin" type="text" placeholder="질문을 입력하세요..." maxlength="200"><button id="csend" onclick="CONS.send()">전송</button></div>
+<div id="cinrow"><input id="cin" type="text" placeholder="예) 돈 어떻게 벌어? 지금 뭐 심어?" maxlength="200"><button id="csend" onclick="CONS.send()">전송</button></div>
 </div>
 <script>
 const C=document.getElementById('c'),X=C.getContext('2d');
@@ -213,14 +233,47 @@ let W,H;
 function resize(){W=innerWidth;H=innerHeight;C.width=W;C.height=H;MC.width=Math.min(W-40,360);MC.height=Math.min(H-120,400)}
 // 16x16 농장 중심(7.5,7.5)을 상단바·하단바를 뺀 가시영역 중앙에 오게 카메라 보정.
 // isoX center = (0)*16 + W/2 + camX → camX=0이 이미 가로 중앙. isoY center = 200 + camY.
+// 상단바/하단바의 '실제' 높이를 재서 CSS 변수(--toph/--navh)에 반영.
+// 접근성 글자확대(1.5배)로 바가 커져도 줌컨트롤·컨설턴트 버튼·토스트가 바를 덮지 않게 한다.
+let BAR_T=37,BAR_N=112;
+function syncBars(){
+  const tb=document.getElementById('topbar'),bb=document.getElementById('bottombar');
+  if(!tb||!bb)return false;
+  const th=Math.round(tb.getBoundingClientRect().height);
+  const nh=Math.round(bb.getBoundingClientRect().height);
+  if(!th||!nh)return false;
+  const changed=(th!==BAR_T||nh!==BAR_N);
+  BAR_T=th;BAR_N=nh;
+  const rs=document.documentElement.style;
+  rs.setProperty('--toph',th+'px');
+  rs.setProperty('--navh',nh+'px');
+  // 글자확대로 바가 커져 캔버스가 너무 좁아지면 줌 컨트롤을 접는다(핀치 줌은 계속 됨)
+  try{document.body.classList.toggle('tiny-band',(innerHeight-th-nh)<240)}catch(_){}
+  return changed;
+}
 function centerCamera(){
-  const TOPH=46, NAVH=112;            // 상단바/하단바 대략 높이(px)
-  const bandMid=TOPH+(H-TOPH-NAVH)/2; // 가시 캔버스 영역의 세로 중앙
+  syncBars();
+  const z=G.zoom||1;
+  const bandMid=BAR_T+(H-BAR_T-BAR_N)/2;   // 상·하단바를 뺀 가시영역의 세로 중앙(화면좌표)
+  // 화면좌표 = (프리줌좌표 - H/2)*z + H/2  →  프리줌좌표 = (화면 - H/2)/z + H/2
+  const wantPre=(bandMid-H/2)/z+H/2;
   G.camX=0;
-  G.camY=Math.round(bandMid-200);     // 농장 중심 isoY(=200)를 bandMid로
+  G.camY=Math.round(wantPre-200);          // 농장 중심 isoY(=200)를 bandMid로
 }
 resize();
-addEventListener('resize',()=>{resize();/* 사용자가 직접 팬/줌 안 했으면 재중심 */ if(!G._userMoved)centerCamera();});
+addEventListener('resize',()=>{resize();syncBars();/* 사용자가 직접 팬/줌 안 했으면 재중심 */ if(!G._userMoved)centerCamera();});
+// 바 크기 변화(글자확대·칩 줄바꿈·안전영역)를 즉시 추적
+addEventListener('load',()=>{
+  try{
+    syncBars();
+    if(!G._userMoved)centerCamera();
+    if(window.ResizeObserver){
+      const ro=new ResizeObserver(()=>{if(syncBars()&&!G._userMoved)centerCamera();});
+      ro.observe(document.getElementById('topbar'));
+      ro.observe(document.getElementById('bottombar'));
+    }
+  }catch(_){}
+});
 
 // Data
 const ANIMALS={
@@ -586,6 +639,85 @@ function screenToGrid(sx,sy){
   return[Math.floor(gx),Math.floor(gy)];
 }
 
+// ── 원경 배경(스카이박스) ────────────────────────────────────────────────
+// 예전엔 하늘색 2단 그라데이션뿐이라 세로로 긴 폰에서 화면 아래위가 텅 비어 보였다.
+// 에셋 추가 없이 캔버스로 하늘·해·구름·먼 언덕·나무숲·들판을 그려 화면을 채운다.
+const SCENERY={
+  cv:null,key:'',
+  // 좌표 기반 결정적 난수 — 새로고침해도 같은 풍경이 나온다
+  _r(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)},
+  PAL:[ // 봄 / 여름 / 가을 / 겨울
+    {sky:['#a8e0ff','#dff2c4'],far:'#a9d69b',mid:'#8cc47e',tree:'#5aa05e',field:['#cdeeb0','#b6e39a'],sun:'#fff3b0'},
+    {sky:['#ffe08a','#c8ec93'],far:'#9acd7f',mid:'#7ab866',tree:'#43904c',field:['#bfe98a','#a9dd76'],sun:'#fff0a0'},
+    {sky:['#ffd9a0','#f0d79a'],far:'#dcb079',mid:'#c8934f',tree:'#a9682e',field:['#e8c98a','#dcb974'],sun:'#ffe0a8'},
+    {sky:['#dcefff','#e8f4f2'],far:'#e9f3f8',mid:'#d2e2ea',tree:'#8ba3ad',field:['#e6f1ea','#d8e9de'],sun:'#ffffff'}
+  ],
+  get(w,h,season){
+    const k=w+'x'+h+'|'+season;
+    if(this.cv&&this.key===k)return this.cv;
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const x=cv.getContext('2d');
+    const P=this.PAL[season]||this.PAL[0];
+    const hy=Math.round(h*0.33);              // 지평선
+    // 1) 하늘
+    const g=x.createLinearGradient(0,0,0,hy+30);
+    g.addColorStop(0,P.sky[0]);g.addColorStop(1,P.sky[1]);
+    x.fillStyle=g;x.fillRect(0,0,w,hy+30);
+    // 2) 해(겨울은 옅게)
+    x.globalAlpha=season===3?0.35:0.55;
+    x.fillStyle=P.sun;
+    x.beginPath();x.arc(w*0.78,hy*0.33,Math.min(w,h)*0.075,0,Math.PI*2);x.fill();
+    x.globalAlpha=1;
+    // 3) 구름 5덩이
+    x.fillStyle='rgba(255,255,255,'+(season===3?0.75:0.62)+')';
+    for(let i=0;i<5;i++){
+      const cx=this._r(i+1)*w, cy=hy*(0.12+this._r(i+9)*0.5), s=Math.min(w,h)*(0.028+this._r(i+21)*0.026);
+      x.beginPath();
+      x.arc(cx,cy,s,0,Math.PI*2);
+      x.arc(cx+s*0.9,cy+s*0.18,s*0.78,0,Math.PI*2);
+      x.arc(cx-s*0.9,cy+s*0.22,s*0.66,0,Math.PI*2);
+      x.arc(cx+s*0.1,cy-s*0.5,s*0.6,0,Math.PI*2);
+      x.fill();
+    }
+    // 4) 먼 언덕 두 겹
+    const ridge=(base,amp,color,seed)=>{
+      x.fillStyle=color;x.beginPath();x.moveTo(0,h);x.lineTo(0,base);
+      for(let px=0;px<=w;px+=8){
+        const t=px/w;
+        const y=base-Math.sin(t*Math.PI*2.1+seed)*amp-Math.sin(t*Math.PI*5.3+seed*2)*amp*0.35;
+        x.lineTo(px,y);
+      }
+      x.lineTo(w,h);x.closePath();x.fill();
+      return base;
+    };
+    ridge(hy,Math.max(8,h*0.020),P.far,1.2);
+    const midBase=hy+Math.round(h*0.035);
+    ridge(midBase,Math.max(6,h*0.014),P.mid,3.7);
+    // 5) 나무숲 — 가까운 능선 위에 작은 삼각형
+    x.fillStyle=P.tree;
+    for(let i=0;i<Math.round(w/13);i++){
+      const px=this._r(i+41)*w;
+      const t=px/w;
+      const base=midBase-Math.sin(t*Math.PI*2.1+3.7)*Math.max(6,h*0.014)-Math.sin(t*Math.PI*5.3+7.4)*Math.max(6,h*0.014)*0.35;
+      const th=Math.max(6,h*0.013)*(0.7+this._r(i+77)*0.7), tw=th*0.62;
+      x.beginPath();x.moveTo(px,base-th);x.lineTo(px+tw,base+1);x.lineTo(px-tw,base+1);x.closePath();x.fill();
+    }
+    // 6) 들판 — 능선 아래를 화면 끝까지
+    const fg=x.createLinearGradient(0,midBase,0,h);
+    fg.addColorStop(0,P.field[0]);fg.addColorStop(1,P.field[1]);
+    x.fillStyle=fg;x.fillRect(0,midBase,w,h-midBase);
+    // 7) 앞쪽 풀포기 — 화면 아래가 밋밋해 보이지 않게
+    x.strokeStyle='rgba(60,110,50,'+(season===3?0.10:0.20)+')';x.lineWidth=1.4;
+    for(let i=0;i<Math.round(w/9);i++){
+      const px=this._r(i+131)*w, py=h-this._r(i+167)*(h*0.20), gh=4+this._r(i+199)*6;
+      x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+2,py-gh*0.6,px+3.5,py-gh);x.stroke();
+      x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px-2,py-gh*0.6,px-3.5,py-gh*0.85);x.stroke();
+    }
+    this.cv=cv;this.key=k;
+    return cv;
+  }
+};
+
 // Rendering
 function drawTile(gx,gy,color,border){
 const x=isoX(gx,gy),y=isoY(gx,gy);
@@ -824,12 +956,9 @@ X.fillStyle=`rgba(40,20,60,${(G.hour-18)*0.1})`;X.fillRect(0,0,W,H);
 
 function render(){
 X.clearRect(0,0,W,H);
-// sky gradient (drawn full-screen, NOT zoomed)
-const skyColors=[['#aee3ff','#cdeeb0'],['#ffe08a','#bfe98a'],['#ffd9a0','#e8c98a'],['#dcefff','#cfe6cf']];
-const sc=skyColors[G.season];
-const grad=X.createLinearGradient(0,0,0,H);
-grad.addColorStop(0,sc[0]);grad.addColorStop(1,sc[1]);
-X.fillStyle=grad;X.fillRect(0,0,W,H);
+// 원경 배경(하늘·구름·언덕·나무·들판). 화면 위아래에 남던 '빈 하늘색'을 채운다.
+// 계절·화면크기별로 오프스크린에 1번만 그려두고 매 프레임 복사만 한다(연산 비용 사실상 0).
+X.drawImage(SCENERY.get(W,H,G.season),0,0);
 
 // Apply zoom around viewport center: screen = (worldCanvas - cx)*zoom + cx
 const z=G.zoom||1;
@@ -1831,6 +1960,118 @@ return true;
 // =========================================================
 // PeerJS Multiplayer: 친구 농장 방문 (server-less, WebRTC)
 // =========================================================
+// =========================================================
+// SAFE — 방명록(UGC) 안전장치: 금칙어 치환 · 신고 · 차단
+// manifest.json categories 에 "kids" 가 있으므로 Google Play(Designed for Families)와
+// App Store 심사 기준상 ①필터링 ②신고 ③차단 이 필수다. 전부 기기 안(localStorage)에서만 처리한다.
+// =========================================================
+const SAFE={
+  MAXLEN:40,
+  LS_BLOCK:'animalFarmBlocked',
+  LS_REPORT:'animalFarmReports',
+  LS_GUEST:'animalFarmGuestbook',
+  // 명백한 욕설·비속어·혐오표현 — 정규화 문자열에서 부분일치로 잡는다.
+  // (농장 게임 특성상 '새끼' 같은 낱말이 선의로 쓰일 수 있으나, 어린이 대상 앱에서는
+  //  과차단이 미차단보다 안전하다고 판단해 포함한다. 삭제가 아니라 * 치환이므로 글은 전달된다.)
+  HARD:['시발','씨발','씨팔','시팔','씨바','시바','쉬발','씨불','싀발','시벌','씹','좆','존나','존만','졸라',
+    '개새','새끼','새꺄','병신','븅신','빙신','지랄','지럴','니미','느금','애미뒤','애비뒤','엠창','썅','쌍놈','쌍년',
+    '미친놈','미친년','미친새','또라이','호로','후레','창녀','걸레년','강간','성추행','변태새',
+    '섹스','야동','딸딸이','후장','젖탱','불알','꼬추','자위행위',
+    '뒈져','뒤져라','죽어버려','꺼져라','닥쳐','등신','머저리','찐따','왕따','급식충','틀딱','맘충','한남충','김치녀',
+    '장애인새','정신병자','짱깨','쪽바리','쪽발이','흑형','메갈','일베',
+    'ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅄ','ㅈㄹ','ㄲㅈ','ㄷㅊ','ㅁㅊ','ㅗ',
+    'fuck','fck','shit','bitch','asshole','bastard','cunt','dick','pussy','slut','whore',
+    'nigger','nigga','retard','faggot','stfu','wtf'],
+  // 선의로 자주 쓰여 오탐 위험이 큰 낱말 — 뒤에 오는 글자를 보고 판정한다.
+  //   예) "보지 마세요"·"자지 않아요" 는 정상 문장이므로 거르지 않는다.
+  SOFT:[
+    {w:'보지',ok_next:['마','말','못','않','는','도','자','요','게','시','만','를','야','라','니','고','메','ㅁ']},
+    {w:'자지',ok_next:['마','말','않','못','는','도','요','만','를','야','러','라','니','고','메']}
+  ],
+  /* 공백·문장부호·반복문자를 걷어낸 비교용 문자열과, 원문 인덱스 대응표를 만든다.
+     "시 발!!" "시발발" "ㅅ.ㅂ" 같은 흔한 우회를 잡되, 원문의 어느 글자를 가릴지 정확히 알 수 있다. */
+  _norm(s){
+    const out=[],map=[];let last='';
+    for(let i=0;i<s.length;i++){
+      const ch=s[i].toLowerCase();
+      if(/[\s\u0000-\u001f\u007f\u00ad\u200b-\u200f\ufeff~!@#$%^&*()_+\-=\[\]{}|:;"'<>,.?\/·ㆍ、。！？…]/.test(ch))continue;
+      if(ch===last)continue;               // 반복 축약: 시발발발 → 시발
+      out.push(ch);map.push(i);last=ch;
+    }
+    return {n:out.join(''),map};
+  },
+  /** 40자 제한 + 제어문자 제거 + 금칙어 * 치환. {text, filtered} 반환 */
+  clean(raw){
+    let s=String(raw==null?'':raw);
+    s=s.replace(/[\u0000-\u001f\u007f\u00ad\u200b-\u200f\u2028\u2029\ufeff]/g,' ').replace(/\s+/g,' ').trim();
+    s=s.slice(0,this.MAXLEN);             // ★ 수신 측에서도 길이 강제
+    if(!s)return{text:'',filtered:0};
+    const{n,map}=this._norm(s);
+    const chars=s.split('');
+    let hits=0;
+    const mask=(a,b)=>{
+      const st=map[a],en=map[b-1];
+      if(st==null||en==null)return;
+      for(let i=st;i<=en;i++)chars[i]='*';
+      hits++;
+    };
+    for(let k=0;k<this.HARD.length;k++){
+      const w=this.HARD[k];let i=0;
+      while((i=n.indexOf(w,i))>=0){mask(i,i+w.length);i+=w.length}
+    }
+    for(let k=0;k<this.SOFT.length;k++){
+      const so=this.SOFT[k];let i=0;
+      while((i=n.indexOf(so.w,i))>=0){
+        const nx=n.slice(i+so.w.length,i+so.w.length+1);
+        if(so.ok_next.indexOf(nx)<0)mask(i,i+so.w.length);
+        i+=so.w.length;
+      }
+    }
+    return{text:chars.join(''),filtered:hits};
+  },
+  _load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:def}catch(_){return def}},
+  _save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}},
+  // ── 차단 ──
+  blockedList(){return this._load(this.LS_BLOCK,[])},
+  isBlocked(code){return !!code&&this.blockedList().indexOf(code)>=0},
+  block(code){
+    if(!code)return false;
+    const l=this.blockedList();
+    if(l.indexOf(code)<0){l.push(code);if(l.length>200)l.shift();this._save(this.LS_BLOCK,l)}
+    const g=this.guestbook();                 // 그 사람이 남긴 글은 모두 숨김
+    g.forEach(e=>{if(e.from===code)e.hidden=1});
+    this._save(this.LS_GUEST,g);
+    return true;
+  },
+  unblock(code){
+    const l=this.blockedList().filter(x=>x!==code);
+    this._save(this.LS_BLOCK,l);
+    return true;
+  },
+  // ── 신고 ──
+  reports(){return this._load(this.LS_REPORT,[])},
+  report(id){
+    const g=this.guestbook();
+    const e=g.filter(x=>x.id===id)[0];
+    if(!e)return null;
+    e.hidden=1;e.reported=1;
+    this._save(this.LS_GUEST,g);
+    const r=this.reports();
+    r.unshift({id:e.id,from:e.from,text:e.text,at:e.at,reportedAt:Date.now()});
+    if(r.length>100)r.length=100;
+    this._save(this.LS_REPORT,r);
+    return e;
+  },
+  // ── 받은 방명록 보관함 ──
+  guestbook(){return this._load(this.LS_GUEST,[])},
+  addGuest(e){
+    const g=this.guestbook();
+    g.unshift(e);
+    if(g.length>50)g.length=50;
+    this._save(this.LS_GUEST,g);
+  }
+};
+
 const MP={
   peer:null,        // main peer (random PeerJS-assigned id)
   dirPeer:null,     // directory peer with id "farmdir-<myCode>" so friends can resolve us
@@ -1963,7 +2204,15 @@ const MP={
     html+='<input class="mp-input" id="mpFriendCode" placeholder="FARM-XXXXXX" maxlength="11">';
     html+='<button class="mp-btn" onclick="MP.connectToFriend()">🚪 방문하기</button>';
     html+='<p class="mp-status">📡 친구가 내 코드로 방문하면 자동으로 연결돼요</p>';
+    // ── UGC 안전장치: 받은 방명록 + 신고/차단 ──
+    const nBlocked=SAFE.blockedList().length;
+    html+='<div class="gb-sec"><h3>💌 받은 방명록</h3><div id="gbList"></div>';
+    html+='<div class="gb-note">나쁜 말은 자동으로 <b>*</b> 처리돼요. 불쾌한 글은 <b>🚩신고</b>로 숨기고, '
+        + '괴롭히는 사람은 <b>🚫차단</b>하면 그 사람 글은 다시 오지 않아요.</div></div>';
+    html+='<div class="gb-sec"><h3>🚫 차단 목록'+(nBlocked?' ('+nBlocked+')':'')+'</h3><div id="gbBlocked"></div></div>';
     openModal(html);
+    this.renderGuestbook();
+    this.renderBlocked();
   },
   copyMyCode(){
     if(!this.myCode)return;
@@ -2020,8 +2269,14 @@ const MP={
         try{c.send({type:'gift_ack'})}catch(e){}
         AU.coin();
       }else if(msg.type==='guestbook'){
-        const txt=String(msg.text||'').slice(0,60);
-        if(txt)showToast('💌 방명록: '+txt);
+        // ★ 수신 측 방어: 보낸 쪽 코드를 믿지 않는다. 차단 확인 → 40자 강제 → 금칙어 치환.
+        const from=(c&&c.peer)?this.shortFromId(c.peer):'FARM-??????';
+        if(SAFE.isBlocked(from))return;                       // 차단한 사람 글은 표시조차 안 함
+        const res=SAFE.clean(msg.text);
+        if(!res.text)return;
+        SAFE.addGuest({id:'g'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),
+                       from:from,text:res.text,at:Date.now(),filtered:res.filtered});
+        showToast('💌 방명록: '+res.text+(res.filtered?' (일부 가림)':''));
       }
     });
     c.on('close',()=>{this.conn=null});
@@ -2042,12 +2297,71 @@ const MP={
   sendMsgFromInput(){
     const el=document.getElementById('mpMsgInput');
     if(!el)return;
-    const txt=(el.value||'').trim().slice(0,40);
-    if(!txt){showToast('메시지를 입력하세요');return}
+    const res=SAFE.clean(el.value);
+    if(!res.text){showToast('메시지를 입력하세요');return}
+    if(res.filtered){
+      // 보내기 전에 한 번 막고 가려진 내용을 보여준다 — 다시 누르면 그대로 전송된다.
+      el.value=res.text;
+      showToast('🙊 고운 말을 써주세요. 일부 표현을 가렸어요');
+      return;
+    }
     if(!this.visiting||!this.conn){showToast('연결되어 있지 않아요');return}
-    try{this.conn.send({type:'guestbook',text:txt})}catch(e){}
+    try{this.conn.send({type:'guestbook',text:res.text})}catch(e){}
     showToast('✏️ 방명록을 남겼어요');
     el.value='';
+  },
+  // ── 받은 방명록 목록 (신고/차단 버튼 포함) ──
+  // 사용자 입력은 전부 textContent 로만 넣는다 — innerHTML 경유 금지(스크립트 삽입 차단).
+  renderGuestbook(){
+    const box=document.getElementById('gbList');
+    if(!box)return;
+    box.textContent='';
+    const items=SAFE.guestbook().filter(e=>!e.hidden);
+    if(!items.length){
+      const p=document.createElement('p');
+      p.className='mp-status';
+      p.textContent='아직 받은 방명록이 없어요.';
+      box.appendChild(p);
+      return;
+    }
+    items.slice(0,20).forEach(e=>{
+      const row=document.createElement('div');row.className='gb-row';
+      const meta=document.createElement('div');meta.className='gb-meta';
+      let when='';
+      try{when=new Date(e.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(_){}
+      meta.textContent=e.from+(when?'  ·  '+when:'')+(e.filtered?'  · 🙊 일부 가림':'');
+      const txt=document.createElement('div');txt.className='gb-text';
+      txt.textContent=e.text;
+      const btns=document.createElement('div');btns.className='gb-btns';
+      const rb=document.createElement('button');rb.className='gb-btn';rb.type='button';rb.textContent='🚩 신고';
+      rb.onclick=()=>{SAFE.report(e.id);showToast('🚩 신고했어요. 이 글은 숨겼습니다');MP.renderGuestbook()};
+      const kb=document.createElement('button');kb.className='gb-btn danger';kb.type='button';kb.textContent='🚫 차단';
+      kb.onclick=()=>{SAFE.block(e.from);showToast('🚫 차단했어요. 이제 이 사람 글은 받지 않아요');MP.renderGuestbook();MP.renderBlocked()};
+      btns.appendChild(rb);btns.appendChild(kb);
+      row.appendChild(meta);row.appendChild(txt);row.appendChild(btns);
+      box.appendChild(row);
+    });
+  },
+  renderBlocked(){
+    const box=document.getElementById('gbBlocked');
+    if(!box)return;
+    box.textContent='';
+    const list=SAFE.blockedList();
+    if(!list.length){
+      const p=document.createElement('p');
+      p.className='mp-status';
+      p.textContent='차단한 사람이 없어요.';
+      box.appendChild(p);
+      return;
+    }
+    list.forEach(code=>{
+      const row=document.createElement('div');row.className='gb-blocked';
+      const s=document.createElement('span');s.textContent='🚫 '+code;
+      const b=document.createElement('button');b.type='button';b.textContent='차단 해제';
+      b.onclick=()=>{SAFE.unblock(code);showToast('차단을 해제했어요');MP.renderBlocked()};
+      row.appendChild(s);row.appendChild(b);
+      box.appendChild(row);
+    });
   }
 };
 
@@ -2074,7 +2388,7 @@ const TUT={
     {title:'🐄 동물 키우기',body:'아래 "🐄동물" 버튼을 눌러 동물을 사세요.\n튜토리얼을 위해 닭 한 마리를 무료로 드릴게요!',target:'[data-tool="animal"]',pos:'bottom',action:'gift_chicken'},
     {title:'🌱 작물 심기',body:'"🌱작물"로 씨앗을 심어보세요.\n튜토리얼 선물: 감자 1개를 무료로 심어드릴게요!',target:'[data-tool="crop"]',pos:'bottom',action:'gift_potato'},
     {title:'🏪 시장에서 판매',body:'동물이 만든 생산물(달걀·우유)과 다 자란 작물을 클릭해서 판매하세요. "🏪시장" 버튼은 시세를 보여줘요.',target:'[data-tool="market"]',pos:'bottom'},
-    {title:'✨ 더 많은 기능',body:'🤖 AI 농장 컨설턴트(우측 하단), 👥 친구초대, 🔊 음악 설정도 활용하세요!\n도움말은 언제든 ❓ 버튼으로 다시 볼 수 있어요.',target:null,pos:'center'}
+    {title:'✨ 더 많은 기능',body:'🌻 농장 도우미(우측 하단)에게 돈·사료·작물을 물어보세요. 👥 친구초대, 🔊 음악 설정도 있어요!\n도움말은 언제든 ❓ 버튼으로 다시 볼 수 있어요.',target:null,pos:'center'}
   ],
   start(force){
     if(!force){
@@ -2272,7 +2586,7 @@ const CONS={
   online:false,
   pending:false,
   useLocal:false,// localhost에서 Ollama 감지되면 true
-  sysPrompt:'당신은 동물농장 게임의 친절한 AI 컨설턴트입니다. 농장 상태(JSON)나 사용자 질문을 받으면, 한국어로 1~3문장의 간단명료한 조언을 해주세요. 초등학생도 이해할 수 있게 쉽고 따뜻한 말투로, 이모지를 1~2개 섞어서 답하세요. 전문용어 금지.',
+  sysPrompt:'당신은 동물농장 게임의 친절한 농장 도우미입니다. 농장 상태(JSON)나 사용자 질문을 받으면, 한국어로 1~3문장의 간단명료한 조언을 해주세요. 초등학생도 이해할 수 있게 쉽고 따뜻한 말투로, 이모지를 1~2개 섞어서 답하세요. 전문용어 금지.',
   ruleAdvice:{
     poorMoney:['💰 돈이 거의 없네요! 값싼 작물(감자·상추)을 심어 빨리 팔아보세요.','💸 동물 생산물을 모았다가 거두면 금방 돈이 모여요.'],
     poorFeed:['🌾 사료가 곧 떨어져요! 상단 사료 막대를 눌러 사료를 보충하세요.','⚠️ 사료가 부족하면 동물 생산이 느려져요. 사일로를 지으면 더 많이 보관해요.'],
@@ -2305,6 +2619,120 @@ const CONS={
   ],
   randAdvice(){return this.fallbackAdvice[Math.floor(Math.random()*this.fallbackAdvice.length)]},
   getAdviceFromArray(arr){return Array.isArray(arr)&&arr.length>0?arr[Math.floor(Math.random()*arr.length)]:null},
+  // ── 규칙 기반 농장 도우미 ─────────────────────────────────
+  // 로컬 LLM이 없는 환경(=공개 배포)에서 쓰는 답변기.
+  // 무작위 문구를 뽑는 게 아니라, 질문의 낱말로 주제를 고른 뒤 '지금 이 농장의 실제 수치'를 넣어 답한다.
+  TOPICS:[
+    {k:['돈','골드','코인','자금','수익','부자','벌','버는','비싸','수입'],f(s){
+      let m='💰 지금 소지금은 '+s.money.toLocaleString()+'원이에요.\n';
+      if(s.productsReady>0)m+='🧺 동물이 모아둔 생산물이 '+s.productsReady+'개 있어요. 동물을 눌러 거두면 바로 돈이 돼요!\n';
+      if(s.cropsHarvestable>0)m+='🌾 다 자란 작물이 '+s.cropsHarvestable+'개 있어요. 눌러서 수확하세요!\n';
+      if(s.productsReady===0&&s.cropsHarvestable===0)m+='아직 거둘 게 없어요. 동물·작물이 자랄 때까지 조금 기다려 주세요.\n';
+      const mult=Math.round(getPriceMult(G.day)*100);
+      m+='📈 오늘('+s.day+'일차) 시세는 평소의 '+mult+'%예요. '+(mult>=105?'값이 좋은 날이니 지금 파는 게 이득이에요!':(mult<=95?'값이 싼 날이라 조금 모아뒀다 파는 게 좋아요.':'평범한 날이에요.'));
+      if(!s.hasBuilding.market_b)m+='\n🏪 직판장(450원)을 지으면 판매가가 20% 올라가요.';
+      return m;
+    }},
+    {k:['사료','먹이','밥','굶','배고'],f(s){
+      let m='🌾 사료는 '+s.feedStock+'/'+s.feedCapacity+' 남았어요.\n';
+      m+=(s.animalsCount===0?'아직 동물이 없어서 사료가 줄지 않아요.'
+        :(s.feedDaysLeft>=900?'지금 소비가 없어 한동안 넉넉해요.'
+        :'지금 속도면 약 '+s.feedDaysLeft+'일치예요.'));
+      if(s.feedDaysLeft<5&&s.animalsCount>0)m+='\n⚠️ 곧 떨어져요! 상단 🌾 막대를 눌러 사료를 사세요.';
+      if(!s.hasBuilding.silo)m+='\n🏗️ 사일로(320원)를 지으면 저장량이 50 늘어나요.';
+      return m;
+    }},
+    {k:['작물','씨앗','심','농사','수확','채소','과일'],f(s){
+      const cur=s.curSeason;
+      const good=Object.keys(CROPS).filter(k=>CROPS[k].season===cur&&isItemUnlocked('crop',k))
+                  .map(k=>CROPS[k].icon+CROPS[k].name);
+      let m='🌱 지금은 '+s.seasonKr+'이에요. ';
+      m+=good.length?'제철 작물: '+good.join(', ')+'\n':'지금 심을 수 있는 제철 작물이 아직 해금되지 않았어요.\n';
+      m+='심은 작물 '+s.cropsCount+'개';
+      if(s.cropsHarvestable>0)m+=' (수확 가능 '+s.cropsHarvestable+'개!)';
+      if(s.wrongSeasonCount>0)m+='\n🌦️ 계절이 안 맞는 작물이 '+s.wrongSeasonCount+'개 있어 느리게 자라요.';
+      if(!s.hasBuilding.greenhouse)m+='\n🏡 온실(550원)을 지으면 계절과 상관없이 기를 수 있어요.';
+      return m;
+    }},
+    {k:['동물','닭','소','돼지','양','오리','염소','강아지','고양이','벌','토끼','말','물고기','키우'],f(s){
+      const ok=Object.keys(ANIMALS).filter(k=>isItemUnlocked('animal',k));
+      const lock=Object.keys(ANIMALS).filter(k=>!isItemUnlocked('animal',k));
+      let m='🐄 지금 동물은 '+s.animalsCount+'마리 ('+s.animalTypes+'종류)예요.\n';
+      m+='살 수 있는 동물: '+ok.map(k=>ANIMALS[k].icon+ANIMALS[k].name+' '+ANIMALS[k].cost+'원').join(', ');
+      if(lock.length)m+='\n🔒 아직 잠긴 동물: '+lock.map(k=>ANIMALS[k].name+'(레벨 '+unlockLevelOf('animal',k)+')').join(', ');
+      if(s.productsReady>0)m+='\n🧺 거둘 생산물이 '+s.productsReady+'개 쌓여 있어요!';
+      return m;
+    }},
+    {k:['건물','헛간','온실','사일로','직판','풍차','연못','짓','건설'],f(s){
+      const have=Object.keys(BUILDINGS).filter(k=>s.hasBuilding[k]);
+      const miss=Object.keys(BUILDINGS).filter(k=>!s.hasBuilding[k]&&isItemUnlocked('build',k));
+      let m='🏠 지은 건물: '+(have.length?have.map(k=>BUILDINGS[k].icon+BUILDINGS[k].name).join(', '):'아직 없어요')+'\n';
+      if(miss.length)m+='지을 수 있는 건물:\n'+miss.map(k=>'· '+BUILDINGS[k].icon+BUILDINGS[k].name+' '+BUILDINGS[k].cost+'원 — '+BUILDINGS[k].desc).join('\n');
+      else m+='지을 수 있는 건물을 다 지었어요! 👏';
+      return m;
+    }},
+    {k:['시장','시세','가격','값','팔','판매','언제'],f(s){
+      const mult=Math.round(getPriceMult(G.day)*100);
+      const tomorrow=Math.round(getPriceMult(G.day+1)*100);
+      let m='📈 시세는 매일 80~120% 사이에서 달라져요.\n오늘('+s.day+'일차) '+mult+'% / 내일 '+tomorrow+'%\n';
+      m+=tomorrow>mult+4?'👉 내일이 더 비싸요. 하루만 참아보세요!':(mult>tomorrow+4?'👉 오늘이 더 비싸요. 지금 파는 게 이득!':'👉 오늘과 내일이 비슷해요.');
+      m+='\n🏪시장 버튼에서 전체 시세를 볼 수 있어요.';
+      return m;
+    }},
+    {k:['레벨','명성','해금','올리','성장'],f(s){
+      let m='⭐ 현재 레벨 '+s.level+' · 명성 '+s.fame+'\n';
+      let nx=null;
+      for(let i=0;i<LEVEL_THRESHOLDS.length;i++){if(LEVEL_THRESHOLDS[i].fameReq>s.fame){nx=LEVEL_THRESHOLDS[i];break}}
+      if(nx)m+='다음 레벨 '+nx.level+'까지 명성 '+(nx.fameReq-s.fame)+' 남았어요.\n';
+      else m+='최고 레벨이에요! 👑\n';
+      m+='명성은 생산물·작물을 팔 때 쌓여요. 많이 거둘수록 빨리 올라가요.';
+      return m;
+    }},
+    {k:['미션','업적','목표','황금','퀘스트'],f(s){
+      let m='🎯 매일 미션 3개와 업적 8종, ✨황금 농장 3목표가 있어요.\n';
+      m+='하단 ✨황금 버튼에서 진행도를 볼 수 있어요.\n';
+      m+='지금까지 판매 '+s.totalSales+'회 · 명성 '+s.fame+'점이에요.';
+      return m;
+    }},
+    {k:['계절','날씨','봄','여름','가을','겨울','비','눈'],f(s){
+      return '📅 지금은 '+s.seasonKr+' '+s.day+'일차예요. 7일마다 계절이 바뀌어요.\n'
+           + '날씨는 작물이 자라는 속도에 영향을 줘요. 계절에 맞는 작물을 심으면 훨씬 잘 자라요!';
+    }},
+    {k:['저장','이어','세이브','날아','기록'],f(s){
+      return '💾 하단 저장 버튼을 누르면 지금 상태가 이 기기에 저장돼요.\n'
+           + '다시 들어오면 자동으로 이어집니다. 브라우저 기록을 지우면 저장도 지워지니 주의하세요!';
+    }},
+    {k:['친구','방명록','초대','멀티','차단','신고'],f(s){
+      const nb=SAFE.blockedList().length,ng=SAFE.guestbook().filter(e=>!e.hidden).length;
+      return '👥 친구 버튼에서 내 농장 코드를 친구에게 보내면 서로 방문할 수 있어요.\n'
+           + '💌 받은 방명록 '+ng+'개 · 🚫 차단한 사람 '+nb+'명\n'
+           + '나쁜 말은 자동으로 가려지고, 불쾌한 글은 🚩신고, 괴롭히는 사람은 🚫차단할 수 있어요.';
+    }},
+    {k:['안녕','반가','하이','ㅎㅇ','고마','감사','잘가','바이'],f(s){
+      return '🌻 안녕하세요! 저는 이 농장의 도우미예요.\n'
+           + '돈·사료·동물·작물·건물·시장·레벨·미션 중에 궁금한 걸 물어보세요.';
+    }},
+    {k:['뭐해','어떻게','도와','도움','방법','알려','추천','할까','뭐부터','시작'],f(s){
+      const tips=this.generateRuleAdvice(s);
+      return '📋 지금 농장을 보고 추천드려요.\n'+(tips.length?tips.join('\n'):'딱히 급한 건 없어요. 편하게 즐기세요!');
+    }}
+  ],
+  offlineAnswer(q){
+    const s=this.buildState();
+    const t=String(q||'').toLowerCase();
+    for(let i=0;i<this.TOPICS.length;i++){
+      const tp=this.TOPICS[i];
+      for(let j=0;j<tp.k.length;j++){
+        if(t.indexOf(tp.k[j])>=0){
+          try{return tp.f.call(this,s)}catch(_){break}
+        }
+      }
+    }
+    const tips=this.generateRuleAdvice(s);
+    return '그 질문은 아직 잘 모르겠어요. 대신 지금 농장 상태를 알려드릴게요.\n'
+         + (tips.length?tips.join('\n'):'농장이 잘 돌아가고 있어요!')
+         + '\n\n💬 돈 · 사료 · 동물 · 작물 · 건물 · 시장 · 레벨 · 미션 · 친구 중에서 물어봐 주세요.';
+  },
   open(){
     document.getElementById('cpanel').classList.add('show');
     if(this.history.length===0)this.greet();
@@ -2316,11 +2744,11 @@ const CONS={
     if(p.classList.contains('show'))this.close();else this.open();
   },
   greet(){
-    this.appendMsg('s','농장 분석기를 준비하는 중...');
+    this.appendMsg('s','농장 도우미를 준비하는 중...');
     this.ping().then(ok=>{
       this.setOnline(ok);
       this.useLocal=ok;
-      const msg=ok?'안녕하세요! 🌱 농장에 대해 궁금한 게 있으면 물어보세요. "농장 분석" 버튼으로 현재 상태를 분석해드릴 수도 있어요!':'🤖 농장 분석기예요! "📊 농장 분석" 버튼을 누르면 지금 농장에 딱 맞는 조언을 해드릴게요.';
+      const msg=ok?'안녕하세요! 🌱 농장에 대해 궁금한 게 있으면 물어보세요. \"📊 농장 분석\" 버튼으로 현재 상태도 분석해드려요!':'🌻 안녕하세요! 저는 농장 규칙과 지금 농장 상태를 읽어 답하는 도우미예요.\n돈·사료·동물·작물·건물·시장·레벨·미션 중에 물어보시면 실제 수치로 알려드릴게요.';
       this.appendMsg('a',msg);
       this.persist();
     });
@@ -2448,7 +2876,7 @@ const CONS={
   },
   async askLLM(userText){
     if(this.pending)return;
-    if(!this.useLocal){this.appendMsg('a',this.randAdvice());this.persist();return;}
+    if(!this.useLocal){this.appendMsg('a',this.offlineAnswer(userText));this.persist();return;}
     this.pending=true;
     document.getElementById('csend').disabled=true;
     const stEl=this.appendStream('a');
@@ -2491,7 +2919,7 @@ const CONS={
     }catch(e){
       this.setOnline(false);
       this.useLocal=false;
-      stEl.textContent='💡 조언: '+this.randAdvice();
+      stEl.textContent=this.offlineAnswer(userText);
       this.history[this.history.length-1].text=stEl.textContent;
     }finally{
       this.pending=false;
