@@ -1,9 +1,10 @@
 /* 동물농장 타이쿤 — Service Worker (cache-first) */
-const CACHE_NAME = 'animal-farm-v1';
+const CACHE_NAME = 'animal-farm-v2';
 
 const PRECACHE_URLS = [
   './',
   './animal-farm.html',
+  './hub-back.js',
   './manifest.json',
   './_assets/icons/icon-192.png',
   './_assets/icons/icon-512.png'

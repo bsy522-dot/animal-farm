@@ -226,6 +226,7 @@ body.tiny-band #zoomCtl{display:none}
 </div>
 <div id="cinrow"><input id="cin" type="text" placeholder="예) 돈 어떻게 벌어? 지금 뭐 심어?" maxlength="200"><button id="csend" onclick="CONS.send()">전송</button></div>
 </div>
+<script src="hub-back.js"></script>
 <script>
 const C=document.getElementById('c'),X=C.getContext('2d');
 const MC=document.getElementById('mgcanvas'),MX=MC.getContext('2d');
@@ -618,8 +619,8 @@ ambient(){
 // Utility
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2000)}
 function showAchieve(a){const el=document.getElementById('achieve');el.innerHTML=a.icon+'<br>'+a.name+'<br><small>'+a.desc+'</small>';el.style.display='block';AU.achieve();setTimeout(()=>el.style.display='none',3000)}
-function closeModal(){document.getElementById('modal').classList.remove('show')}
-function openModal(html){document.getElementById('mcontent').innerHTML=html;document.getElementById('modal').classList.add('show');try{AU.modal()}catch(_){}}
+function closeModal(){document.getElementById('modal').classList.remove('show');try{if(window.HubBack)HubBack.pop('modal')}catch(_){}}
+function openModal(html){document.getElementById('mcontent').innerHTML=html;document.getElementById('modal').classList.add('show');try{if(window.HubBack)HubBack.push('modal',function(){closeModal()},{replace:true})}catch(_){}try{AU.modal()}catch(_){}}
 
 // ISO projection
 // isoX/isoY return PRE-ZOOM canvas coords (zoom is applied via ctx.scale in render()).
@@ -1619,12 +1620,14 @@ G.openAudio=function(){
 G.startMini=function(type){
 G.miniActive=true;G.miniType=type;G.miniScore=0;G.miniTime=15;G.miniItems=[];
 document.getElementById('minigame').classList.add('show');
+try{if(window.HubBack){HubBack.pop('modal');HubBack.push('minigame',function(){G.closeMini()})}}catch(_){}
 G.miniTick();
 };
 
 G.closeMini=function(){
 G.miniActive=false;
 document.getElementById('minigame').classList.remove('show');
+try{if(window.HubBack)HubBack.pop('minigame')}catch(_){}
 if(G.miniScore>0){
 const bonus=G.miniScore*5;
 G.money+=bonus;
@@ -2396,6 +2399,7 @@ const TUT={
     }
     this.active=true;this.step=0;
     document.getElementById('tutOv').classList.add('show');
+    try{if(window.HubBack)HubBack.push('tutorial',function(){TUT.skip()},{replace:true})}catch(_){}
     this.render();
   },
   next(){
@@ -2410,6 +2414,7 @@ const TUT={
   finish(){
     this.active=false;
     document.getElementById('tutOv').classList.remove('show');
+    try{if(window.HubBack)HubBack.pop('tutorial')}catch(_){}
     document.querySelectorAll('.tutPulse').forEach(el=>el.classList.remove('tutPulse'));
     try{localStorage.setItem('animalFarmTutorialDone','1')}catch(_){}
   },
@@ -2735,10 +2740,11 @@ const CONS={
   },
   open(){
     document.getElementById('cpanel').classList.add('show');
+    try{if(window.HubBack)HubBack.push('consultant',function(){CONS.close()},{replace:true})}catch(_){}
     if(this.history.length===0)this.greet();
     setTimeout(()=>{const i=document.getElementById('cin');if(i)i.focus()},320);
   },
-  close(){document.getElementById('cpanel').classList.remove('show')},
+  close(){document.getElementById('cpanel').classList.remove('show');try{if(window.HubBack)HubBack.pop('consultant')}catch(_){}},
   toggle(){
     const p=document.getElementById('cpanel');
     if(p.classList.contains('show'))this.close();else this.open();
