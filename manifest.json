@@ -1,7 +1,7 @@
 {
-  "name": "동물농장 타이쿤",
-  "short_name": "동물농장",
-  "description": "한국 사계절 농장 경영 시뮬레이션 게임. 동물을 키우고 작물을 재배하며 경제와 자연을 배우자.",
+  "name": "배움퀘스트로 이사함",
+  "short_name": "배움퀘스트로 이사함",
+  "description": "이제 배움퀘스트에서 만나요",
   "start_url": "./animal-farm.html",
   "scope": "./",
   "display": "fullscreen",
@@ -10,7 +10,11 @@
   "theme_color": "#4a7c3f",
   "lang": "ko",
   "dir": "ltr",
-  "categories": ["games", "education", "kids"],
+  "categories": [
+    "games",
+    "education",
+    "kids"
+  ],
   "icons": [
     {
       "src": "_assets/icons/icon-192.png",
@@ -30,5 +34,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "shortcuts": []
 }
