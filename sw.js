@@ -1,5 +1,5 @@
 /* 동물농장 타이쿤 — Service Worker (cache-first) */
-const CACHE_NAME = 'animal-farm-v3';   // 2026-09-24 폰 화면 수선 — HTML 까지 캐시 우선이라 번호를 올려야 폰이 새 화면을 받음
+const CACHE_NAME = 'animal-farm-v4';   // 2026-09-26 머리글 잔손질 (v3: 09-24 폰 화면 수선) — HTML 까지 캐시 우선이라 번호를 올려야 폰이 새 화면을 받음
 
 const PRECACHE_URLS = [
   './',

@@ -188,6 +188,14 @@ body.tiny-band #zoomCtl{display:none}
   #mpanel,#tutBubble{word-break:keep-all;overflow-wrap:anywhere}
 }
 </style>
+<style id="afMobile0926">
+/* ===== 0926 잔손질 — 760px 이하에서만. 머리글 두 줄(1.7배 74px)을 정보는 그대로 두고 더 촘촘하게 ===== */
+@media (max-width:760px){
+  #topbar{row-gap:3px;padding-top:calc(3px + var(--safe-t));padding-bottom:3px}
+  #topbar .chip{padding:2px 5px}
+  #topbar .tb{padding:4px 8px;line-height:1.15}   /* 배속 버튼이 칩보다 8px 높아 둘째 줄을 키우던 것(누름 높이 30px 이상 유지) */
+}
+</style>
 <script defer src="_assets/dialogue_loader.js"></script>
 </head>
 <body>
